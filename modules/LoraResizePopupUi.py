@@ -1,13 +1,15 @@
 import json
 from pathlib import Path
+
+import requests
 from PySide6 import QtWidgets
 from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QCheckBox, QFrame, QHBoxLayout, QLabel, QLineEdit, QPushButton
-import requests
-from ui_files.LoraResizePopupUI import Ui_lora_resize_ui
+
 from modules.BaseDialog import BaseDialog
 from modules.DragDropLineEdit import DragDropLineEdit
 from modules.ScrollOnSelect import ComboBox
+from ui_files.LoraResizePopupUI import Ui_lora_resize_ui
 
 # Threshold semantics: HIGHER (less negative) = more pruning (aggressive).
 # score_i = log10(S_i / fro_norm_base); keep dim if score_i >= threshold.
@@ -43,13 +45,9 @@ class LoraResizePopup(BaseDialog):
         self.widget.setupUi(self)
         self.widget.model_input.setMode("file", [".ckpt", ".safetensors"])
         self.widget.model_input.highlight = True
-        self.widget.model_input_selector.setIcon(
-            QIcon(str(Path("icons/more-horizontal.svg")))
-        )
+        self.widget.model_input_selector.setIcon(QIcon(str(Path("icons/more-horizontal.svg"))))
         self.widget.output_folder_input.setMode("folder")
-        self.widget.output_folder_selector.setIcon(
-            QIcon(str(Path("icons/more-horizontal.svg")))
-        )
+        self.widget.output_folder_selector.setIcon(QIcon(str(Path("icons/more-horizontal.svg"))))
 
         self.widget.verbose_enable.setChecked(True)
 
@@ -70,13 +68,9 @@ class LoraResizePopup(BaseDialog):
         self.base_model_input = DragDropLineEdit(self)
         self.base_model_input.setMode("file", [".safetensors"])
         self.base_model_input.setEnabled(False)
-        self.base_model_input.setPlaceholderText(
-            "Path to base model checkpoint (.safetensors)"
-        )
+        self.base_model_input.setPlaceholderText("Path to base model checkpoint (.safetensors)")
         self.base_model_selector = QPushButton(self)
-        self.base_model_selector.setIcon(
-            QIcon(str(Path("icons/more-horizontal.svg")))
-        )
+        self.base_model_selector.setIcon(QIcon(str(Path("icons/more-horizontal.svg"))))
         self.base_model_selector.setEnabled(False)
         base_model_layout.addWidget(self.base_model_input)
         base_model_layout.addWidget(self.base_model_selector)
@@ -89,9 +83,7 @@ class LoraResizePopup(BaseDialog):
         self.base_model_type_select = ComboBox(self)
         self.base_model_type_select.addItems(["auto", "sdxl", "anima"])
         self.base_model_type_select.setEnabled(False)
-        self.widget.formLayout.addRow(
-            self.base_model_type_label, self.base_model_type_select
-        )
+        self.widget.formLayout.addRow(self.base_model_type_label, self.base_model_type_select)
 
         self.recipe_preset_label = QLabel("Resize Recipe", self)
         self.recipe_preset_label.setToolTip(
@@ -106,9 +98,7 @@ class LoraResizePopup(BaseDialog):
         for name, _ in RECIPE_PRESETS:
             self.recipe_preset_select.addItem(name)
         self.recipe_preset_select.setEnabled(False)
-        self.widget.formLayout.addRow(
-            self.recipe_preset_label, self.recipe_preset_select
-        )
+        self.widget.formLayout.addRow(self.recipe_preset_label, self.recipe_preset_select)
 
         self.custom_recipe_label = QLabel("Custom Recipe", self)
         self.custom_recipe_label.setToolTip(
@@ -121,16 +111,12 @@ class LoraResizePopup(BaseDialog):
         self.custom_recipe_input.setEnabled(False)
         self.custom_recipe_label.setVisible(False)
         self.custom_recipe_input.setVisible(False)
-        self.widget.formLayout.addRow(
-            self.custom_recipe_label, self.custom_recipe_input
-        )
+        self.widget.formLayout.addRow(self.custom_recipe_label, self.custom_recipe_input)
 
         self.adjustSize()
 
     def setup_connections(self) -> None:
-        self.widget.model_input.textChanged.connect(
-            lambda x: self.edit_args("model", x)
-        )
+        self.widget.model_input.textChanged.connect(lambda x: self.edit_args("model", x))
         self.widget.model_input_selector.clicked.connect(
             lambda: self.set_file_from_dialog(
                 self.widget.model_input, "Model To Resize", "lora files"
@@ -139,41 +125,31 @@ class LoraResizePopup(BaseDialog):
         self.widget.save_precision_select.currentTextChanged.connect(
             lambda x: self.edit_args("save_precision", x)
         )
-        self.widget.new_rank_input.valueChanged.connect(
-            lambda x: self.edit_args("new_rank", x)
-        )
+        self.widget.new_rank_input.valueChanged.connect(lambda x: self.edit_args("new_rank", x))
         self.widget.new_conv_enable.clicked.connect(self.enable_disable_conv_dims)
         self.widget.new_conv_rank_input.valueChanged.connect(
             lambda x: self.edit_args("new_conv_rank", x, True)
         )
-        self.widget.output_folder_enable.clicked.connect(
-            self.enable_disable_output_folder
-        )
+        self.widget.output_folder_enable.clicked.connect(self.enable_disable_output_folder)
         self.widget.output_folder_input.textChanged.connect(
             lambda x: self.edit_args("output_folder", x, True)
         )
         self.widget.output_folder_selector.clicked.connect(
-            lambda: self.set_folder_from_dialog(
-                self.widget.output_folder_input, "Output Folder"
-            )
+            lambda: self.set_folder_from_dialog(self.widget.output_folder_input, "Output Folder")
         )
         self.widget.output_name_enable.clicked.connect(self.enable_disable_output_name)
         self.widget.output_name_input.textChanged.connect(
             lambda x: self.edit_args("output_name", x.split(".")[0], True)
         )
         self.widget.dynamic_param_enable.clicked.connect(self.enable_disable_dynamic)
-        self.widget.dynamic_param_select.currentTextChanged.connect(
-            self.on_dynamic_method_changed
-        )
+        self.widget.dynamic_param_select.currentTextChanged.connect(self.on_dynamic_method_changed)
         self.widget.dynamic_param_input.valueChanged.connect(
             lambda x: self.edit_args("dynamic_param", round(x, 4))
         )
         self.widget.use_gpu_enable.clicked.connect(
             lambda x: self.edit_args("device", "cuda" if x else False, True)
         )
-        self.widget.verbose_enable.clicked.connect(
-            lambda x: self.edit_args("verbose", x, True)
-        )
+        self.widget.verbose_enable.clicked.connect(lambda x: self.edit_args("verbose", x, True))
         self.widget.remove_conv_dims_enable.clicked.connect(
             lambda x: self.edit_args("del_conv", x, True)
         )
@@ -186,15 +162,11 @@ class LoraResizePopup(BaseDialog):
                 self.base_model_input, "Base Model Checkpoint", "safetensors files"
             )
         )
-        self.base_model_input.textChanged.connect(
-            lambda x: self.edit_args("base_model", x, True)
-        )
+        self.base_model_input.textChanged.connect(lambda x: self.edit_args("base_model", x, True))
         self.base_model_type_select.currentTextChanged.connect(
             lambda x: self.edit_args("base_model_type", x)
         )
-        self.recipe_preset_select.currentTextChanged.connect(
-            self.on_recipe_preset_changed
-        )
+        self.recipe_preset_select.currentTextChanged.connect(self.on_recipe_preset_changed)
         self.custom_recipe_input.textChanged.connect(
             lambda x: self.edit_args("score_recipe", x, True)
         )
@@ -256,9 +228,7 @@ class LoraResizePopup(BaseDialog):
         self.widget.new_rank_label.setText("Max Rank")
         self.widget.new_conv_enable.setText("Max Conv Rank")
         self.edit_args("dynamic_method", self.widget.dynamic_param_select.currentText())
-        self.edit_args(
-            "dynamic_param", round(self.widget.dynamic_param_input.value(), 4)
-        )
+        self.edit_args("dynamic_param", round(self.widget.dynamic_param_input.value(), 4))
 
     def enable_disable_base_model(self, toggle: bool) -> None:
         # Enable/disable base model controls
@@ -269,8 +239,14 @@ class LoraResizePopup(BaseDialog):
 
         if toggle:
             # Remove standard-mode args
-            for arg in ["new_rank", "new_conv_rank", "dynamic_method",
-                        "dynamic_param", "del_conv", "del_linear"]:
+            for arg in [
+                "new_rank",
+                "new_conv_rank",
+                "dynamic_method",
+                "dynamic_param",
+                "del_conv",
+                "del_linear",
+            ]:
                 self.args.pop(arg, None)
             # Disable standard controls
             self.widget.new_rank_input.setEnabled(False)
@@ -302,9 +278,7 @@ class LoraResizePopup(BaseDialog):
             # Restore standard args
             self.edit_args("new_rank", self.widget.new_rank_input.value())
             # Re-sync dynamic method state
-            self.enable_disable_dynamic(
-                self.widget.dynamic_param_enable.isChecked()
-            )
+            self.enable_disable_dynamic(self.widget.dynamic_param_enable.isChecked())
             # Re-sync conv rank state
             if self.widget.new_conv_enable.isChecked():
                 self.widget.new_conv_rank_input.setEnabled(True)
@@ -367,6 +341,7 @@ class LoraResizePopup(BaseDialog):
         if response.status_code != 200:
             print(f"Failed to resize: {response.text}")
             return False
+        return True
 
     def get_output_name(self) -> str:
         if "output_name" in self.args:

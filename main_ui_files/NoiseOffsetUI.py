@@ -1,6 +1,7 @@
 from PySide6.QtWidgets import QWidget
-from ui_files.NoiseOffsetUI import Ui_noise_offset_UI
+
 from modules.BaseWidget import BaseWidget
+from ui_files.NoiseOffsetUI import Ui_noise_offset_UI
 
 
 class NoiseOffsetWidget(BaseWidget):
@@ -19,15 +20,11 @@ class NoiseOffsetWidget(BaseWidget):
         self.widget.setupUi(self.content)
 
     def setup_connections(self) -> None:
-        self.widget.noise_offset_enable.clicked.connect(
-            self.enable_disable_noise_offset
-        )
+        self.widget.noise_offset_enable.clicked.connect(self.enable_disable_noise_offset)
         self.widget.noise_offset_input.textChanged.connect(
             lambda x: self.edit_args("noise_offset", x, True)
         )
-        self.widget.pyramid_noise_enable.clicked.connect(
-            self.enable_disable_pyramid_noise
-        )
+        self.widget.pyramid_noise_enable.clicked.connect(self.enable_disable_pyramid_noise)
         self.widget.pyramid_iteration_input.valueChanged.connect(
             lambda x: self.edit_args("multires_noise_iterations", x, True)
         )
@@ -75,19 +72,13 @@ class NoiseOffsetWidget(BaseWidget):
         args: dict = args.get(self.name, {})
 
         # update element inputs
-        self.widget.noise_offset_enable.setChecked(
-            bool(args.get("noise_offset", False))
-        )
+        self.widget.noise_offset_enable.setChecked(bool(args.get("noise_offset", False)))
         self.widget.noise_offset_input.setText(str(args.get("noise_offset", 0.1)))
         self.widget.pyramid_noise_enable.setChecked(
             bool(args.get("multires_noise_iterations", False))
         )
-        self.widget.pyramid_iteration_input.setValue(
-            args.get("multires_noise_iterations", 6)
-        )
-        self.widget.pyramid_discount_input.setValue(
-            args.get("multires_noise_discount", 0.3)
-        )
+        self.widget.pyramid_iteration_input.setValue(args.get("multires_noise_iterations", 6))
+        self.widget.pyramid_discount_input.setValue(args.get("multires_noise_discount", 0.3))
 
         # edit args to match
         self.enable_disable_noise_offset(self.widget.noise_offset_enable.isChecked())

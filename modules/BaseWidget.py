@@ -1,8 +1,9 @@
-from PySide6 import QtWidgets
-from modules.CollapsibleWidget import CollapsibleWidget
-from modules.DragDropLineEdit import DragDropLineEdit
 from pathlib import Path
 
+from PySide6 import QtWidgets
+
+from modules.CollapsibleWidget import CollapsibleWidget
+from modules.DragDropLineEdit import DragDropLineEdit
 
 _SENTINEL = object()
 
@@ -50,18 +51,14 @@ class BaseWidget(QtWidgets.QWidget):
             return
         self.args[name] = value
 
-    def edit_dataset_args(
-        self, name: str, value: object, optional: bool = False
-    ) -> None:
+    def edit_dataset_args(self, name: str, value: object, optional: bool = False) -> None:
         if name in self.dataset_args:
             del self.dataset_args[name]
         if optional and (not value or value is False):
             return
         self.dataset_args[name] = value
 
-    def set_folder_from_dialog(
-        self, widget: DragDropLineEdit, title_str: str = ""
-    ) -> None:
+    def set_folder_from_dialog(self, widget: DragDropLineEdit, title_str: str = "") -> None:
         default_dir = Path(widget.text())
         file_name = QtWidgets.QFileDialog.getExistingDirectory(
             self, title_str, dir=str(default_dir) if default_dir.exists() else ""

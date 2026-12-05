@@ -2,8 +2,9 @@ import json
 from pathlib import Path
 
 from PySide6.QtWidgets import QWidget
-from ui_files.AccelerateUI import Ui_accelerate_ui
+
 from modules.BaseWidget import BaseWidget
+from ui_files.AccelerateUI import Ui_accelerate_ui
 
 
 class AccelerateWidget(BaseWidget):
@@ -71,9 +72,15 @@ class AccelerateWidget(BaseWidget):
         config_dict = json.loads(config_path.read_text())
         accel = config_dict.get("accelerate", {})
 
-        self.widget.accelerate_group.setChecked(accel.get("enabled", self.CONFIG_DEFAULTS["enabled"]))
-        self.widget.num_processes_input.setValue(accel.get("num_processes", self.CONFIG_DEFAULTS["num_processes"]))
-        self.widget.main_process_port_input.setValue(accel.get("main_process_port", self.CONFIG_DEFAULTS["main_process_port"]))
+        self.widget.accelerate_group.setChecked(
+            accel.get("enabled", self.CONFIG_DEFAULTS["enabled"])
+        )
+        self.widget.num_processes_input.setValue(
+            accel.get("num_processes", self.CONFIG_DEFAULTS["num_processes"])
+        )
+        self.widget.main_process_port_input.setValue(
+            accel.get("main_process_port", self.CONFIG_DEFAULTS["main_process_port"])
+        )
 
     def load_args(self, args: dict) -> bool:
         """Load accelerate settings from config.json (not from TOML args)."""

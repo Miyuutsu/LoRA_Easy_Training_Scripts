@@ -1,11 +1,10 @@
 from PySide6.QtWidgets import QWidget
+
 from modules.LineEditHighlight import LineEditWithHighlight
 
 
 class LineEditWithHighlightMin(LineEditWithHighlight):
-    def __init__(
-        self, parent: QWidget = None, valid: bool = True, min_allowed: int = 0
-    ) -> None:
+    def __init__(self, parent: QWidget = None, valid: bool = True, min_allowed: int = 0) -> None:
         super(LineEditWithHighlight, self).__init__(parent)
         self.isValid = valid
         self.min_allowed = min_allowed

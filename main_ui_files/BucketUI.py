@@ -1,6 +1,7 @@
 from PySide6.QtWidgets import QWidget
-from ui_files.BucketUI import Ui_bucket_ui
+
 from modules.BaseWidget import BaseWidget
+from ui_files.BucketUI import Ui_bucket_ui
 
 
 class BucketWidget(BaseWidget):
@@ -53,12 +54,8 @@ class BucketWidget(BaseWidget):
             self.edit_dataset_args("enable_bucket", False)
             return
         self.edit_dataset_args("enable_bucket", True)
-        self.edit_dataset_args(
-            "bucket_no_upscale", self.widget.bucket_no_upscale.isChecked(), True
-        )
-        self.edit_dataset_args(
-            "multires_training", self.widget.multires_training.isChecked(), True
-        )
+        self.edit_dataset_args("bucket_no_upscale", self.widget.bucket_no_upscale.isChecked(), True)
+        self.edit_dataset_args("multires_training", self.widget.multires_training.isChecked(), True)
         self.edit_dataset_args("min_bucket_reso", self.widget.min_input.value())
         self.edit_dataset_args("max_bucket_reso", self.widget.max_input.value())
         self.edit_dataset_args("bucket_reso_steps", self.widget.steps_input.value())
@@ -67,17 +64,27 @@ class BucketWidget(BaseWidget):
         dataset_args: dict = dataset_args.get(self.name, {})
 
         # update element inputs - use widget's current value as default if not in saved config
-        self.widget.bucket_group.setChecked(dataset_args.get("enable_bucket", self.widget.bucket_group.isChecked()))
-        no_upscale = dataset_args.get("bucket_no_upscale", self.widget.bucket_no_upscale.isChecked())
+        self.widget.bucket_group.setChecked(
+            dataset_args.get("enable_bucket", self.widget.bucket_group.isChecked())
+        )
+        no_upscale = dataset_args.get(
+            "bucket_no_upscale", self.widget.bucket_no_upscale.isChecked()
+        )
         multires = dataset_args.get("multires_training", self.widget.multires_training.isChecked())
         if no_upscale and multires:
             multires = False
 
         self.widget.bucket_no_upscale.setChecked(no_upscale)
         self.widget.multires_training.setChecked(multires)
-        self.widget.min_input.setValue(dataset_args.get("min_bucket_reso", self.widget.min_input.value()))
-        self.widget.max_input.setValue(dataset_args.get("max_bucket_reso", self.widget.max_input.value()))
-        self.widget.steps_input.setValue(dataset_args.get("bucket_reso_steps", self.widget.steps_input.value()))
+        self.widget.min_input.setValue(
+            dataset_args.get("min_bucket_reso", self.widget.min_input.value())
+        )
+        self.widget.max_input.setValue(
+            dataset_args.get("max_bucket_reso", self.widget.max_input.value())
+        )
+        self.widget.steps_input.setValue(
+            dataset_args.get("bucket_reso_steps", self.widget.steps_input.value())
+        )
 
         # edit dataset_args to match
         self.enable_disable(self.widget.bucket_group.isChecked())

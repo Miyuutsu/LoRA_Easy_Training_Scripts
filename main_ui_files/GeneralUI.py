@@ -59,7 +59,9 @@ class GeneralWidget(BaseWidget):
         self.widget.global_protected_tags_file_selector.hide()
 
         # Wire up max_token_selector for live updates
-        self.widget.max_token_selector.currentTextChanged.connect(lambda t: self.edit_args("max_token_length", int(t)))
+        self.widget.max_token_selector.currentTextChanged.connect(
+            lambda t: self.edit_args("max_token_length", int(t))
+        )
 
     def setup_connections(self) -> None:
         self.widget.base_model_input.textChanged.connect(
@@ -69,7 +71,9 @@ class GeneralWidget(BaseWidget):
             )
         )
         self.widget.base_model_selector.clicked.connect(
-            lambda: self.set_file_from_dialog(self.widget.base_model_input, "Base Model For Training", "SD Model")
+            lambda: self.set_file_from_dialog(
+                self.widget.base_model_input, "Base Model For Training", "SD Model"
+            )
         )
         self.widget.vae_input.textChanged.connect(lambda x: self.edit_args("vae", x, optional=True))
         self.widget.vae_selector.clicked.connect(
@@ -77,7 +81,9 @@ class GeneralWidget(BaseWidget):
         )
         self.widget.v2_enable.clicked.connect(lambda x: self.change_model_type(x, False))
         self.widget.sdxl_enable.clicked.connect(lambda x: self.change_model_type(False, x))
-        self.widget.no_half_vae_enable.clicked.connect(lambda x: self.edit_args("no_half_vae", x, True))
+        self.widget.no_half_vae_enable.clicked.connect(
+            lambda x: self.edit_args("no_half_vae", x, True)
+        )
         self.widget.low_ram_enable.clicked.connect(lambda x: self.edit_args("lowram", x, True))
         self.widget.high_vram_enable.clicked.connect(lambda x: self.edit_args("highvram", x, True))
         self.widget.v_param_enable.clicked.connect(self.enable_disable_v_param)
@@ -101,14 +107,22 @@ class GeneralWidget(BaseWidget):
             lambda x: self.edit_args("max_data_loader_n_workers", x)
         )
         self.widget.seed_input.valueChanged.connect(lambda x: self.edit_args("seed", int(x)))
-        self.widget.batch_size_input.valueChanged.connect(lambda x: self.edit_dataset_args("batch_size", x))
+        self.widget.batch_size_input.valueChanged.connect(
+            lambda x: self.edit_dataset_args("batch_size", x)
+        )
         self.widget.clip_skip_input.valueChanged.connect(lambda x: self.edit_args("clip_skip", x))
-        self.widget.loss_weight_input.valueChanged.connect(lambda x: self.edit_args("prior_loss_weight", x, True))
+        self.widget.loss_weight_input.valueChanged.connect(
+            lambda x: self.edit_args("prior_loss_weight", x, True)
+        )
         self.widget.mixed_precision_selector.currentTextChanged.connect(
             lambda x: self.edit_args("mixed_precision", x if x != "float" else "no")
         )
-        self.widget.xformers_enable.clicked.connect(lambda x: self.change_optim_type(x, self.widget.sdpa_enable.isChecked()))
-        self.widget.sdpa_enable.clicked.connect(lambda x: self.change_optim_type(self.widget.xformers_enable.isChecked(), x))
+        self.widget.xformers_enable.clicked.connect(
+            lambda x: self.change_optim_type(x, self.widget.sdpa_enable.isChecked())
+        )
+        self.widget.sdpa_enable.clicked.connect(
+            lambda x: self.change_optim_type(self.widget.xformers_enable.isChecked(), x)
+        )
         self.widget.max_train_selector.currentIndexChanged.connect(self.change_max_mode)
         self.widget.max_train_input.valueChanged.connect(
             lambda: self.change_max_mode(self.widget.max_train_selector.currentIndex())
@@ -117,7 +131,9 @@ class GeneralWidget(BaseWidget):
         self.widget.cache_latents_to_disk_enable.clicked.connect(
             lambda x: self.edit_args("cache_latents_to_disk", x, True)
         )
-        self.widget.keep_tokens_seperator_enable.clicked.connect(self.enable_disable_keep_tokens_sep)
+        self.widget.keep_tokens_seperator_enable.clicked.connect(
+            self.enable_disable_keep_tokens_sep
+        )
         self.widget.keep_tokens_seperator_input.textChanged.connect(
             lambda x: self.edit_args(
                 "keep_tokens_separator",
@@ -127,7 +143,9 @@ class GeneralWidget(BaseWidget):
         )
         self.widget.comment_enable.clicked.connect(self.enable_disable_comment)
         self.widget.comment_input.textChanged.connect(
-            lambda: self.edit_args("training_comment", self.widget.comment_input.toPlainText(), True)
+            lambda: self.edit_args(
+                "training_comment", self.widget.comment_input.toPlainText(), True
+            )
         )
 
     def check_validity(self, elem: DragDropLineEdit) -> None:
@@ -147,7 +165,9 @@ class GeneralWidget(BaseWidget):
         self.widget.v_pred_enable.setEnabled(not checked)
         self.widget.clip_skip_input.setEnabled(not checked)
         if not checked:
-            self.change_model_type(self.widget.v2_enable.isChecked(), self.widget.sdxl_enable.isChecked())
+            self.change_model_type(
+                self.widget.v2_enable.isChecked(), self.widget.sdxl_enable.isChecked()
+            )
             self.enable_disable_v_param(self.widget.v_param_enable.isChecked())
 
     def change_model_type(self, is_v2: bool, is_sdxl: bool) -> None:
@@ -292,22 +312,42 @@ class GeneralWidget(BaseWidget):
         self.widget.BF16_enable.setChecked(args.get("full_bf16", False))
         self.widget.FP8_enable.setChecked(args.get("fp8_base", False))
         self.widget.grad_checkpointing_enable.setChecked(args.get("gradient_checkpointing", False))
-        self.widget.grad_accumulation_enable.setChecked(bool(args.get("gradient_accumulation_steps", False)))
+        self.widget.grad_accumulation_enable.setChecked(
+            bool(args.get("gradient_accumulation_steps", False))
+        )
         self.widget.grad_accumulation_input.setValue(args.get("gradient_accumulation_steps", 1))
         self.widget.seed_input.setValue(int(args.get("seed", self.DEFAULTS["seed"])))
-        self.widget.max_data_loader_n_workers_input.setValue(args.get("max_data_loader_n_workers", self.DEFAULTS["max_data_loader_n_workers"]))
+        self.widget.max_data_loader_n_workers_input.setValue(
+            args.get("max_data_loader_n_workers", self.DEFAULTS["max_data_loader_n_workers"])
+        )
         self.widget.clip_skip_input.setValue(args.get("clip_skip", self.DEFAULTS["clip_skip"]))
-        self.widget.max_token_selector.setCurrentText(str(args.get("max_token_length", self.DEFAULTS["max_token_length"])))
-        self.widget.loss_weight_input.setValue(args.get("prior_loss_weight", self.DEFAULTS["prior_loss_weight"]))
+        self.widget.max_token_selector.setCurrentText(
+            str(args.get("max_token_length", self.DEFAULTS["max_token_length"]))
+        )
+        self.widget.loss_weight_input.setValue(
+            args.get("prior_loss_weight", self.DEFAULTS["prior_loss_weight"])
+        )
         mixed_prec = args.get("mixed_precision", self.DEFAULTS["mixed_precision"])
-        self.widget.mixed_precision_selector.setCurrentText(mixed_prec if mixed_prec != "no" else "float")
+        self.widget.mixed_precision_selector.setCurrentText(
+            mixed_prec if mixed_prec != "no" else "float"
+        )
         self.widget.xformers_enable.setChecked(args.get("xformers", False))
         self.widget.sdpa_enable.setChecked(args.get("sdpa", False))
-        self.widget.max_train_selector.setCurrentIndex(0 if args.get("max_train_epochs", None) else 1)
-        self.widget.max_train_input.setValue(args.get("max_train_epochs", args.get("max_train_steps", self.DEFAULTS["max_train_epochs"])))
+        self.widget.max_train_selector.setCurrentIndex(
+            0 if args.get("max_train_epochs", None) else 1
+        )
+        self.widget.max_train_input.setValue(
+            args.get(
+                "max_train_epochs", args.get("max_train_steps", self.DEFAULTS["max_train_epochs"])
+            )
+        )
         self.widget.cache_latents_enable.setChecked(args.get("cache_latents", False))
-        self.widget.cache_latents_to_disk_enable.setChecked(args.get("cache_latents_to_disk", False))
-        self.widget.keep_tokens_seperator_enable.setChecked(bool(args.get("keep_tokens_separator", False)))
+        self.widget.cache_latents_to_disk_enable.setChecked(
+            args.get("cache_latents_to_disk", False)
+        )
+        self.widget.keep_tokens_seperator_enable.setChecked(
+            bool(args.get("keep_tokens_separator", False))
+        )
         self.widget.keep_tokens_seperator_input.setText(args.get("keep_tokens_separator", ""))
         self.widget.comment_enable.setChecked(bool(args.get("training_comment", False)))
         self.widget.comment_input.setText(args.get("training_comment", ""))
@@ -322,12 +362,16 @@ class GeneralWidget(BaseWidget):
             self.widget.vae_input.text(),
             optional=True,
         )
-        self.change_model_type(self.widget.v2_enable.isChecked(), self.widget.sdxl_enable.isChecked())
+        self.change_model_type(
+            self.widget.v2_enable.isChecked(), self.widget.sdxl_enable.isChecked()
+        )
         self.edit_args("no_half_vae", self.widget.no_half_vae_enable.isChecked(), True)
         self.edit_args("lowram", self.widget.low_ram_enable.isChecked(), True)
         self.edit_args("highvram", self.widget.high_vram_enable.isChecked(), True)
         self.enable_disable_v_param(self.widget.v_param_enable.isChecked())
-        self.change_full_type(self.widget.FP16_enable.isChecked(), self.widget.BF16_enable.isChecked())
+        self.change_full_type(
+            self.widget.FP16_enable.isChecked(), self.widget.BF16_enable.isChecked()
+        )
         self.edit_args("fp8_base", self.widget.FP8_enable.isChecked(), True)
         self.edit_args(
             "gradient_checkpointing",
@@ -336,13 +380,17 @@ class GeneralWidget(BaseWidget):
         )
         self.enable_disable_grad_acc(self.widget.grad_accumulation_enable.isChecked())
         self.edit_args("seed", int(self.widget.seed_input.value()))
-        self.edit_args("max_data_loader_n_workers", self.widget.max_data_loader_n_workers_input.value())
+        self.edit_args(
+            "max_data_loader_n_workers", self.widget.max_data_loader_n_workers_input.value()
+        )
         self.edit_args(
             "max_token_length",
             int(self.widget.max_token_selector.currentText()),
         )
         self.edit_args("prior_loss_weight", self.widget.loss_weight_input.value())
-        self.change_optim_type(self.widget.xformers_enable.isChecked(), self.widget.sdpa_enable.isChecked())
+        self.change_optim_type(
+            self.widget.xformers_enable.isChecked(), self.widget.sdpa_enable.isChecked()
+        )
         self.change_max_mode(self.widget.max_train_selector.currentIndex())
         self.enable_disable_cache_latents(self.widget.cache_latents_enable.isChecked())
         self.enable_disable_keep_tokens_sep(self.widget.keep_tokens_seperator_enable.isChecked())
@@ -355,10 +403,16 @@ class GeneralWidget(BaseWidget):
 
         # update element inputs
         resolution = dataset_args.get("resolution", self.DATASET_DEFAULTS["resolution"])
-        self.widget.width_input.setValue(resolution[0] if isinstance(resolution, list) else resolution)
+        self.widget.width_input.setValue(
+            resolution[0] if isinstance(resolution, list) else resolution
+        )
         self.widget.height_enable.setChecked(isinstance(resolution, list))
-        self.widget.height_input.setValue(resolution[1] if isinstance(resolution, list) else resolution)
-        self.widget.batch_size_input.setValue(dataset_args.get("batch_size", self.DATASET_DEFAULTS["batch_size"]))
+        self.widget.height_input.setValue(
+            resolution[1] if isinstance(resolution, list) else resolution
+        )
+        self.widget.batch_size_input.setValue(
+            dataset_args.get("batch_size", self.DATASET_DEFAULTS["batch_size"])
+        )
 
         # edit dataset_args to match
         self.change_resolution()

@@ -1,11 +1,13 @@
+from pathlib import Path
+
 from PySide6.QtCore import Slot
 from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QWidget
+
+from modules.BaseWidget import BaseWidget
 from modules.DragDropLineEdit import DragDropLineEdit
 from modules.LineEditHighlight import LineEditWithHighlight
 from ui_files.LoggingUI import Ui_logging_ui
-from modules.BaseWidget import BaseWidget
-from pathlib import Path
 
 
 class LoggingWidget(BaseWidget):
@@ -31,20 +33,14 @@ class LoggingWidget(BaseWidget):
         self.widget.log_output_input.highlight = True
         self.widget.log_wandb_key_input.setEnabled(False)
         self.widget.log_prefix_input.setEnabled(False)
-        self.widget.run_name_input.setEnabled(False) # Disable new input initially
+        self.widget.run_name_input.setEnabled(False)  # Disable new input initially
         self.widget.log_tracker_name_input.setEnabled(False)
-        self.widget.log_output_selector.setIcon(
-            QIcon(str(Path("icons/more-horizontal.svg")))
-        )
+        self.widget.log_output_selector.setIcon(QIcon(str(Path("icons/more-horizontal.svg"))))
 
     def setup_connections(self) -> None:
         self.widget.logging_group.clicked.connect(self.enable_disable)
-        self.widget.log_mode_selector.currentIndexChanged.connect(
-            self.change_log_system
-        )
-        self.widget.log_output_input.textChanged.connect(
-            lambda x: self.edit_args("logging_dir", x)
-        )
+        self.widget.log_mode_selector.currentIndexChanged.connect(self.change_log_system)
+        self.widget.log_output_input.textChanged.connect(lambda x: self.edit_args("logging_dir", x))
         self.widget.log_output_input.editingFinished.connect(
             lambda: self.check_validity(self.widget.log_output_input)
         )
@@ -57,17 +53,11 @@ class LoggingWidget(BaseWidget):
         self.widget.log_prefix_mode_selector.currentIndexChanged.connect(
             self.change_log_prefix_mode
         )
-        self.widget.log_prefix_input.textChanged.connect(
-            self.update_manual_log_prefix
-        )
+        self.widget.log_prefix_input.textChanged.connect(self.update_manual_log_prefix)
 
         # Run Name Connections (NEW)
-        self.widget.run_name_mode_selector.currentIndexChanged.connect(
-            self.change_run_name_mode
-        )
-        self.widget.run_name_input.textChanged.connect(
-            self.update_manual_run_name
-        )
+        self.widget.run_name_mode_selector.currentIndexChanged.connect(self.change_run_name_mode)
+        self.widget.run_name_input.textChanged.connect(self.update_manual_run_name)
 
         # Tracker Name Connection
         self.widget.log_tracker_name_enable.clicked.connect(
@@ -127,11 +117,12 @@ class LoggingWidget(BaseWidget):
     @Slot(int)
     def change_log_prefix_mode(self, index: int) -> None:
         """Handles changes in the log_prefix_mode_selector."""
-        if not self.widget.logging_group.isChecked(): return # Ignore if group disabled
+        if not self.widget.logging_group.isChecked():
+            return  # Ignore if group disabled
         mode = self.widget.log_prefix_mode_selector.currentText().lower().replace(" ", "_")
         self.edit_args("log_prefix_mode", mode, True)
 
-        is_manual_mode = (mode == "manual")
+        is_manual_mode = mode == "manual"
         self.widget.log_prefix_input.setEnabled(is_manual_mode)
 
         # Clear log_prefix arg if not in manual mode
@@ -144,7 +135,8 @@ class LoggingWidget(BaseWidget):
     @Slot(str)
     def update_manual_log_prefix(self, text: str) -> None:
         """Updates the log_prefix arg only if the mode is Manual."""
-        if not self.widget.logging_group.isChecked(): return # Ignore if group disabled
+        if not self.widget.logging_group.isChecked():
+            return  # Ignore if group disabled
         if self.widget.log_prefix_mode_selector.currentText() == "Manual":
             self.edit_args("log_prefix", text, True)
         # If mode is not Manual but text changes (e.g., user typed then changed mode),
@@ -153,11 +145,12 @@ class LoggingWidget(BaseWidget):
     @Slot(int)
     def change_run_name_mode(self, index: int) -> None:
         """Handles changes in the run_name_mode_selector."""
-        if not self.widget.logging_group.isChecked(): return # Ignore if group disabled
+        if not self.widget.logging_group.isChecked():
+            return  # Ignore if group disabled
         mode = self.widget.run_name_mode_selector.currentText().lower().replace(" ", "_")
         self.edit_args("run_name_mode", mode, True)
 
-        is_manual_mode = (mode == "manual")
+        is_manual_mode = mode == "manual"
         self.widget.run_name_input.setEnabled(is_manual_mode)
 
         # Clear run_name arg if not in manual mode
@@ -170,32 +163,32 @@ class LoggingWidget(BaseWidget):
     @Slot(str)
     def update_manual_run_name(self, text: str) -> None:
         """Updates the run_name arg only if the mode is Manual."""
-        if not self.widget.logging_group.isChecked(): return # Ignore if group disabled
+        if not self.widget.logging_group.isChecked():
+            return  # Ignore if group disabled
         if self.widget.run_name_mode_selector.currentText() == "Manual":
             self.edit_args("run_name", text, True)
         # If mode is not Manual but text changes (e.g., user typed then changed mode),
         # ensure run_name is not in args (handled by change_run_name_mode)
 
-
     def change_log_system(self, index: int) -> None:
-        if not self.widget.logging_group.isChecked(): return # Ignore if group disabled
+        if not self.widget.logging_group.isChecked():
+            return  # Ignore if group disabled
         if "wandb_api_key" in self.args:
             del self.args["wandb_api_key"]
-        is_wandb_or_all = (index != 0) # 0 = Tensorboard, 1 = Wandb, 2 = All
+        is_wandb_or_all = index != 0  # 0 = Tensorboard, 1 = Wandb, 2 = All
         self.widget.log_wandb_key_input.setEnabled(is_wandb_or_all)
         self.edit_args(
             "wandb_api_key",
             self.widget.log_wandb_key_input.text() if is_wandb_or_all else None,
             True,
         )
-        self.edit_args(
-            "log_with", self.widget.log_mode_selector.currentText().lower(), True
-        )
+        self.edit_args("log_with", self.widget.log_mode_selector.currentText().lower(), True)
 
     def enable_disable_lineEdit(
         self, checked: bool, elem: LineEditWithHighlight, name: str
     ) -> None:
-        if not self.widget.logging_group.isChecked(): return # Ignore if group disabled
+        if not self.widget.logging_group.isChecked():
+            return  # Ignore if group disabled
         elem.setEnabled(checked)
         self.edit_args(name, elem.text() if checked else None, True)
 
@@ -236,9 +229,12 @@ class LoggingWidget(BaseWidget):
         if is_enabled:
             self.change_log_prefix_mode(self.widget.log_prefix_mode_selector.currentIndex())
             self.change_run_name_mode(self.widget.run_name_mode_selector.currentIndex())
-            self.change_log_system(self.widget.log_mode_selector.currentIndex()) # Ensure wandb key enabled state is correct
+            self.change_log_system(
+                self.widget.log_mode_selector.currentIndex()
+            )  # Ensure wandb key enabled state is correct
             # Ensure tracker name input enabled state is correct
-            self.widget.log_tracker_name_input.setEnabled(self.widget.log_tracker_name_enable.isChecked())
-
+            self.widget.log_tracker_name_input.setEnabled(
+                self.widget.log_tracker_name_enable.isChecked()
+            )
 
         return True

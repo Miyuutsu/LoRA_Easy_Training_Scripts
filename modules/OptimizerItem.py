@@ -1,6 +1,7 @@
 from pathlib import Path
 
-from PySide6 import QtCore, QtWidgets, QtGui
+from PySide6 import QtCore, QtGui, QtWidgets
+
 from modules.LineEditHighlight import LineEditWithHighlight
 
 
@@ -15,7 +16,7 @@ class OptimizerItem(QtWidgets.QWidget):
         arg_name: str = None,
         arg_value: str = None,
     ):
-        super(OptimizerItem, self).__init__(parent)
+        super().__init__(parent)
         self.arg_name = arg_name
         self.previous_name = arg_name
         self.arg_value = arg_value

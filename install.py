@@ -1,13 +1,11 @@
 import json
-from pathlib import Path
-import sys
-import subprocess
+import logging
 import os
+import subprocess
+from pathlib import Path
 from sys import platform
 
-from install_uv import ensure_uv, create_venv, uv_pip_install
-
-import logging
+from install_uv import create_venv, ensure_uv, uv_pip_install
 
 logger = logging.getLogger(__name__)
 logger.setLevel(logging.INFO)
@@ -50,7 +48,7 @@ def main():
 
     subprocess.check_call("git submodule update --init --recursive", shell=platform == "linux")
     os.chdir(Path("backend"))
-    subprocess.check_call(f"{sys.executable} installer.py local", shell=platform == "linux")
+    subprocess.check_call(["bash", "install.sh"])
 
 
 if __name__ == "__main__":

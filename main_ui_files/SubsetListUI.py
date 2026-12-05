@@ -1,7 +1,9 @@
-from pathlib import Path
 import time
+from pathlib import Path
+
 from PySide6 import QtCore
-from PySide6.QtWidgets import QWidget, QVBoxLayout, QFileDialog
+from PySide6.QtWidgets import QFileDialog, QVBoxLayout, QWidget
+
 from main_ui_files.SubsetUI import SubsetWidget
 from ui_files.SubsetListUI import Ui_subset_list_ui
 

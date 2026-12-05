@@ -1,10 +1,12 @@
-from PySide6.QtCore import Slot, Signal
+import re
+
 from PySide6 import QtCore
+from PySide6.QtCore import Signal, Slot
 from PySide6.QtWidgets import QWidget
-from ui_files.OptimizerUI import Ui_optimizer_ui
+
 from modules.BaseWidget import BaseWidget
 from modules.OptimizerItem import OptimizerItem
-import re
+from ui_files.OptimizerUI import Ui_optimizer_ui
 
 
 class OptimizerWidget(BaseWidget):
@@ -111,25 +113,37 @@ class OptimizerWidget(BaseWidget):
         )
         self.widget.unet_lr_enable.clicked.connect(self.enable_disable_unet)
         self.widget.unet_lr_input.textChanged.connect(lambda x: self.edit_lr("unet_lr", x, True))
-        self.widget.poly_power_input.valueChanged.connect(lambda x: self.edit_args("lr_scheduler_power", x))
+        self.widget.poly_power_input.valueChanged.connect(
+            lambda x: self.edit_args("lr_scheduler_power", x)
+        )
         self.widget.te_lr_enable.clicked.connect(self.enable_disable_te)
-        self.widget.te_lr_input.textChanged.connect(lambda x: self.edit_te_lr("text_encoder_lr", x, True))
+        self.widget.te_lr_input.textChanged.connect(
+            lambda x: self.edit_te_lr("text_encoder_lr", x, True)
+        )
         self.widget.gamma_input.valueChanged.connect(lambda x: self.edit_lr_args("gamma", 1 - x))
         self.widget.scale_weight_enable.clicked.connect(self.enable_disable_scale_weight_norms)
         self.widget.scale_weight_input.valueChanged.connect(
             lambda x: self.edit_args("scale_weight_norms", x, True)
         )
-        self.widget.max_grad_norm_input.valueChanged.connect(lambda x: self.edit_args("max_grad_norm", x))
+        self.widget.max_grad_norm_input.valueChanged.connect(
+            lambda x: self.edit_args("max_grad_norm", x)
+        )
         self.widget.min_snr_enable.clicked.connect(self.enable_disable_min_snr_gamma)
         self.widget.min_snr_input.valueChanged.connect(lambda x: self.edit_args("min_snr_gamma", x))
-        self.widget.zero_term_enable.clicked.connect(lambda x: self.edit_args("zero_terminal_snr", x, True))
+        self.widget.zero_term_enable.clicked.connect(
+            lambda x: self.edit_args("zero_terminal_snr", x, True)
+        )
         self.widget.masked_loss_enable.clicked.connect(self.enable_disable_masked_loss)
         self.widget.huber_schedule_selector.currentTextChanged.connect(
             lambda x: self.edit_args("huber_schedule", x.lower())
         )
-        self.widget.huber_param_input.valueChanged.connect(lambda x: self.edit_args("huber_c", round(x, 4)))
+        self.widget.huber_param_input.valueChanged.connect(
+            lambda x: self.edit_args("huber_c", round(x, 4))
+        )
         self.widget.add_opt_button.clicked.connect(self.add_optimizer_arg)
-        self.widget.d_param_input.valueChanged.connect(lambda x: self.edit_lr_args("d", round(x, 4)))
+        self.widget.d_param_input.valueChanged.connect(
+            lambda x: self.edit_lr_args("d", round(x, 4))
+        )
         self.widget.decay_ratio_input.valueChanged.connect(
             lambda x: self.edit_args("lr_decay_steps", round(x, 2), True)
         )
@@ -173,20 +187,19 @@ class OptimizerWidget(BaseWidget):
         # Regex to check for a valid float or scientific notation number
         float_pattern = r"^\s*[+-]?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?\s*$"
 
-        if ',' in value_str_stripped:
+        if "," in value_str_stripped:
             # Contains comma, treat as multiple LRs. Store as string.
-            parts = [p.strip() for p in value_str_stripped.split(',') if p.strip()]
+            parts = [p.strip() for p in value_str_stripped.split(",") if p.strip()]
             all_parts_valid = True
             float_parts = []
-            if not parts: # Only commas or whitespace resulted in empty list
+            if not parts:  # Only commas or whitespace resulted in empty list
                 all_parts_valid = False
             else:
                 for part in parts:
                     if not re.match(float_pattern, part):
                         all_parts_valid = False
-                        break # Exit loop early if one part is invalid
-                    else:
-                        float_parts.append(float(part))
+                        break  # Exit loop early if one part is invalid
+                    float_parts.append(float(part))
 
             if all_parts_valid:
                 super().edit_args(name, float_parts, optional)
@@ -198,7 +211,6 @@ class OptimizerWidget(BaseWidget):
                 super().edit_args(name, value_float, optional)
             except ValueError:
                 super().edit_args(name, 0.0, optional)
-
 
     @Slot(object)
     def remove_optimizer_arg(self, widget: OptimizerItem):
@@ -332,7 +344,6 @@ class OptimizerWidget(BaseWidget):
         self.edit_args("huber_c", round(self.widget.huber_param_input.value(), 4))
         self.edit_args("huber_schedule", self.widget.huber_schedule_selector.currentText().lower())
 
-
     @Slot(bool)
     def enable_disable_warmup(self, checked: bool) -> None:
         if "warmup_ratio" in self.args:
@@ -409,19 +420,26 @@ class OptimizerWidget(BaseWidget):
         if "lr_scheduler_type" in args:
             self.widget.lr_scheduler_selector.setCurrentText(
                 "cosine annealing warm restarts (CAWR)"
-                if args["lr_scheduler_type"].split(".")[-1] not in {"RexAnnealingWarmRestarts", "Rex"}
+                if args["lr_scheduler_type"].split(".")[-1]
+                not in {"RexAnnealingWarmRestarts", "Rex"}
                 else "rex annealing warm restarts (RAWR)"
             )
         else:
             self.widget.lr_scheduler_selector.setCurrentText(
                 args.get("lr_scheduler", self.DEFAULTS["lr_scheduler"]).replace("_", " ")
             )
-        self.widget.loss_type_selector.setCurrentText(args.get("loss_type", self.DEFAULTS["loss_type"]).replace("_", " ").title())
-        self.widget.main_lr_input.setText(str(args.get("learning_rate", self.DEFAULTS["learning_rate"])))
+        self.widget.loss_type_selector.setCurrentText(
+            args.get("loss_type", self.DEFAULTS["loss_type"]).replace("_", " ").title()
+        )
+        self.widget.main_lr_input.setText(
+            str(args.get("learning_rate", self.DEFAULTS["learning_rate"]))
+        )
         self.widget.warmup_enable.setChecked(bool(args.get("warmup_ratio", False)))
         self.widget.warmup_input.setValue(args.get("warmup_ratio", 0.0))
         self.widget.zero_lr_warmup_enable.setChecked(args.get("zero_lr_warmup", False))
-        self.widget.min_lr_input.setText(str(args.get("lr_scheduler_args", {}).get("min_lr", "0.0")))
+        self.widget.min_lr_input.setText(
+            str(args.get("lr_scheduler_args", {}).get("min_lr", "0.0"))
+        )
         self.widget.cosine_restart_input.setValue(args.get("lr_scheduler_num_cycles", 1))
         self.widget.unet_lr_enable.setChecked(bool(args.get("unet_lr", False)))
         self.widget.unet_lr_input.setText(str(args.get("unet_lr", "1e-4")))
@@ -432,20 +450,26 @@ class OptimizerWidget(BaseWidget):
         if isinstance(te_lr_value, list):
             # Convert list back to comma-separated string for display
             te_lr_display_text = ", ".join(map(str, te_lr_value))
-        elif te_lr_value is not None: # Handles float, int, or string representations
+        elif te_lr_value is not None:  # Handles float, int, or string representations
             te_lr_display_text = str(te_lr_value)
 
         self.widget.te_lr_input.setText(te_lr_display_text)
 
-        self.widget.gamma_input.setValue(round(1 - args.get("lr_scheduler_args", {}).get("gamma", 0.9), 2))
+        self.widget.gamma_input.setValue(
+            round(1 - args.get("lr_scheduler_args", {}).get("gamma", 0.9), 2)
+        )
         self.widget.scale_weight_enable.setChecked(bool(args.get("scale_weight_norms", False)))
         self.widget.scale_weight_input.setValue(args.get("scale_weight_norms", 1.0))
-        self.widget.max_grad_norm_input.setValue(args.get("max_grad_norm", self.DEFAULTS["max_grad_norm"]))
+        self.widget.max_grad_norm_input.setValue(
+            args.get("max_grad_norm", self.DEFAULTS["max_grad_norm"])
+        )
         self.widget.min_snr_enable.setChecked(bool(args.get("min_snr_gamma", False)))
         self.widget.min_snr_input.setValue(args.get("min_snr_gamma", 5.0))
         self.widget.zero_term_enable.setChecked(args.get("zero_terminal_snr", False))
         self.widget.huber_schedule_selector.setCurrentIndex(
-            {"snr": 0, "exponential": 1, "constant": 2}.get(args.get("huber_schedule", "snr").lower(), 0)
+            {"snr": 0, "exponential": 1, "constant": 2}.get(
+                args.get("huber_schedule", "snr").lower(), 0
+            )
         )
         self.widget.huber_param_input.setValue(args.get("huber_c", 0.1))
         self.widget.d_param_input.setValue(scheduler_args.get("d", 0.9))

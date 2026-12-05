@@ -1,8 +1,10 @@
 import os
-from PySide6 import QtCore
 from pathlib import Path
+
+from PySide6 import QtCore
 from PySide6.QtGui import QIcon
-from PySide6.QtWidgets import QWidget, QVBoxLayout
+from PySide6.QtWidgets import QVBoxLayout, QWidget
+
 from modules.QueueItem import QueueItem
 from ui_files.QueueUIVertical import Ui_queue_ui
 
@@ -29,9 +31,7 @@ class QueueWidget(QWidget):
         self.widget.setupUi(self.content)
         self.widget.top_arrow.setIcon(QIcon(str(Path("icons/chevron-up.svg"))))
         self.widget.bottom_arrow.setIcon(QIcon(str(Path("icons/chevron-down.svg"))))
-        self.widget.queue_scroll_widget.layout().setAlignment(
-            QtCore.Qt.AlignmentFlag.AlignTop
-        )
+        self.widget.queue_scroll_widget.layout().setAlignment(QtCore.Qt.AlignmentFlag.AlignTop)
 
     def setup_connections(self) -> None:
         self.widget.add_to_queue_button.clicked.connect(self.add_to_queue)

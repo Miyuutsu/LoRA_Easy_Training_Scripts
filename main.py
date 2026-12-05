@@ -1,15 +1,16 @@
 import contextlib
-from pathlib import Path
-import sys
 import json
+import subprocess
+import sys
+import time
+from pathlib import Path
 from threading import Thread
 
+import requests
 from PySide6 import QtWidgets
 from qt_material import apply_stylesheet
-import requests
+
 from main_ui_files.MainWindow import MainWindow
-import subprocess
-import time
 
 
 def run_backend():
@@ -18,9 +19,7 @@ def run_backend():
     else:
         python = Path("backend/sd_scripts/venv/Scripts/python.exe")
     with contextlib.suppress(Exception):
-        subprocess.check_call(
-            f"{python} backend/main.py backend", shell=sys.platform == "linux"
-        )
+        subprocess.check_call(f"{python} backend/main.py backend", shell=sys.platform == "linux")
 
 
 def CreateConfig():
@@ -49,17 +48,17 @@ def main() -> None:
     app = QtWidgets.QApplication(sys.argv)
     if config_dict["theme"]["location"]:
         density = config_dict["theme"].get("density_scale", "0")
-        extra = {'density_scale': density} if density != "0" else {}
-        
+        extra = {"density_scale": density} if density != "0" else {}
+
         # Add larger font size when using compact mode
         if density == "-2":
-            extra['font_size'] = '15px'
+            extra["font_size"] = "15px"
 
         apply_stylesheet(
             app,
             theme=config_dict["theme"]["location"],
             invert_secondary=config_dict["theme"]["is_light"],
-            extra=extra
+            extra=extra,
         )
 
     window = MainWindow(app)

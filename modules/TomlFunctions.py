@@ -1,7 +1,8 @@
-from PySide6.QtWidgets import QFileDialog
-from pathlib import Path
-import toml
 import json
+from pathlib import Path
+
+import toml
+from PySide6.QtWidgets import QFileDialog
 
 
 def save_toml(args: dict, file_path: Path | None = None) -> None:
@@ -36,7 +37,7 @@ def load_toml(file_path: Path | None = None) -> dict:
         dir=config_dict["toml_default"] if "toml_default" in config_dict else "",
     )
     if not file:
-        return
+        return None
     file = Path(file)
     config_dict["toml_default"] = file.parent.as_posix()
     config.write_text(json.dumps(config_dict, indent=2))

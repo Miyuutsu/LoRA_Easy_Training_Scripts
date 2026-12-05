@@ -1,24 +1,24 @@
-from PySide6 import QtWidgets, QtGui, QtCore
+from PySide6 import QtCore, QtGui, QtWidgets
 
 
 class SpinBox(QtWidgets.QSpinBox):
     def __init__(self, parent: QtWidgets.QWidget = None) -> None:
-        super(SpinBox, self).__init__(parent)
+        super().__init__(parent)
         self.setFocusPolicy(QtCore.Qt.FocusPolicy.StrongFocus)
 
     def wheelEvent(self, event: QtGui.QWheelEvent) -> None:
         if not self.hasFocus():
             event.setAccepted(False)
             return
-        super(SpinBox, self).wheelEvent(event)
+        super().wheelEvent(event)
 
 
 class DoubleSpinBox(QtWidgets.QDoubleSpinBox):
     def __init__(self, parent: QtWidgets.QWidget = None) -> None:
-        super(DoubleSpinBox, self).__init__(parent)
+        super().__init__(parent)
         self.setFocusPolicy(QtCore.Qt.FocusPolicy.StrongFocus)
         self.setDecimals(4)
-        
+
     def value(self) -> float:
         return round(super().value(), 14)
 
@@ -26,34 +26,34 @@ class DoubleSpinBox(QtWidgets.QDoubleSpinBox):
         if not self.hasFocus():
             event.setAccepted(False)
             return
-        super(DoubleSpinBox, self).wheelEvent(event)
+        super().wheelEvent(event)
 
 
 class ComboBox(QtWidgets.QComboBox):
     def __init__(self, parent: QtWidgets.QWidget = None) -> None:
-        super(ComboBox, self).__init__(parent)
+        super().__init__(parent)
         self.setFocusPolicy(QtCore.Qt.FocusPolicy.StrongFocus)
 
     def add_section_header(self, text: str):
         """Adds an unselectable, bold text header to the combobox."""
         # 1. Add the text to the combo box
         self.addItem(f"- {text} -")
-        
+
         # 2. Get the index of the newly added item
         index = self.count() - 1
-        
+
         # 3. Access the underlying QStandardItemModel
         model = self.model()
         item = model.item(index)
-        
+
         # 4. Disable the item so it acts as a read-only
         item.setEnabled(False)
-        
+
         # 5. Make the text Bold
         font = item.font()
         font.setBold(True)
         item.setFont(font)
-        
+
         # 6. Make it slightly un-focusable
         item.setSelectable(False)
 
@@ -61,12 +61,12 @@ class ComboBox(QtWidgets.QComboBox):
         if not self.hasFocus():
             event.setAccepted(False)
             return
-        super(ComboBox, self).wheelEvent(event)
+        super().wheelEvent(event)
 
 
 class TabView(QtWidgets.QTabWidget):
     def __init__(self, parent: QtWidgets.QWidget = None) -> None:
-        super(TabView, self).__init__(parent)
+        super().__init__(parent)
         self.setFocusPolicy(QtCore.Qt.FocusPolicy.StrongFocus)
         self.filter = TabFilter()
         self.tabBar().installEventFilter(self.filter)
@@ -77,7 +77,7 @@ class TabView(QtWidgets.QTabWidget):
 
 class TabItem(QtWidgets.QWidget):
     def __init__(self, parent: QtWidgets.QWidget = None) -> None:
-        super(TabItem, self).__init__(parent)
+        super().__init__(parent)
         self.setFocusPolicy(QtCore.Qt.FocusPolicy.StrongFocus)
 
     def wheelEvent(self, event: QtGui.QWheelEvent) -> None:

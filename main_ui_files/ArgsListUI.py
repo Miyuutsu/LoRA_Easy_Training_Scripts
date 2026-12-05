@@ -1,16 +1,16 @@
+from PySide6 import QtCore, QtWidgets
 from PySide6.QtCore import Signal
-from PySide6 import QtWidgets, QtCore
+
 from main_ui_files.AccelerateUI import AccelerateWidget
 from main_ui_files.AnimaUI import AnimaWidget
-
 from main_ui_files.BucketUI import BucketWidget
+from main_ui_files.ExtraArgsUI import ExtraArgsWidget
 from main_ui_files.GeneralUI import GeneralWidget
 from main_ui_files.LoggingUI import LoggingWidget
 from main_ui_files.NetworkUI import NetworkWidget
 from main_ui_files.NoiseOffsetUI import NoiseOffsetWidget
 from main_ui_files.OptimizerUI import OptimizerWidget
 from main_ui_files.SavingUI import SavingWidget
-from main_ui_files.ExtraArgsUI import ExtraArgsWidget
 from modules.BaseWidget import BaseWidget
 
 
@@ -28,7 +28,6 @@ class ArgsWidget(QtWidgets.QWidget):
         self.network_widget = NetworkWidget()
         self.optimizer_widget = OptimizerWidget()
         self.anima_widget = AnimaWidget()
-
 
         self.setup_widget()
         self.setup_args_widgets()
@@ -61,7 +60,7 @@ class ArgsWidget(QtWidgets.QWidget):
         self.args_widget_array.append(NoiseOffsetWidget())
         self.args_widget_array.append(LoggingWidget())
         self.args_widget_array.append(self.anima_widget)
-        
+
         # Connect Anima widget signals
         self.anima_widget.Toggled.connect(general_args.enable_disable_model_type)
         self.anima_widget.Toggled.connect(self.network_widget.toggle_sdxl)
@@ -120,32 +119,42 @@ class ArgsWidget(QtWidgets.QWidget):
                 args[widget.name] = widget.args
             if widget.dataset_args:
                 dataset_args[widget.name] = widget.dataset_args
-        
+
         # Force complete rebuild of general_args to prevent stale keys from lingering
-        if "general_args" in args and hasattr(self.args_widget_array[0], "experimental_args_widget"):
+        if "general_args" in args and hasattr(
+            self.args_widget_array[0], "experimental_args_widget"
+        ):
             general_widget = self.args_widget_array[0]
             experimental_widget = general_widget.experimental_args_widget
-            
+
             # Start completely fresh
             clean_general_args = {}
-            
+
             # Define which keys belong to experimental args
             experimental_keys = {
-                "flow_model", "flow_use_ot", "flow_timestep_distribution", 
-                "flow_uniform_static_ratio", "flow_logit_mean", "flow_logit_std",
-                "contrastive_flow_matching", "cfm_lambda", "vae_custom_scale", 
-                "vae_custom_shift", "vae_reflection",
-                "debiased_estimation_loss", "zero_cond_dropout",
+                "flow_model",
+                "flow_use_ot",
+                "flow_timestep_distribution",
+                "flow_uniform_static_ratio",
+                "flow_logit_mean",
+                "flow_logit_std",
+                "contrastive_flow_matching",
+                "cfm_lambda",
+                "vae_custom_scale",
+                "vae_custom_shift",
+                "vae_reflection",
+                "debiased_estimation_loss",
+                "zero_cond_dropout",
             }
-            
+
             # Only keep non-experimental args from general_widget
             for k, v in general_widget.args.items():
                 if k not in experimental_keys:
                     clean_general_args[k] = v
-            
+
             # Add fresh experimental args (this ensures only enabled/checked items are included)
             clean_general_args.update(experimental_widget.save_args())
-            
+
             # Replace with completely rebuilt version
             args["general_args"] = clean_general_args
 

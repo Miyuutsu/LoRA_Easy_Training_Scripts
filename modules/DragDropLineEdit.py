@@ -1,10 +1,9 @@
 import json
 from pathlib import Path
-import typing
 from threading import Thread
 
-from PySide6 import QtGui, QtCore, QtWidgets
 import requests
+from PySide6 import QtCore, QtGui, QtWidgets
 
 
 class DragDropLineEdit(QtWidgets.QLineEdit):
@@ -13,11 +12,11 @@ class DragDropLineEdit(QtWidgets.QLineEdit):
         parent: QtWidgets.QWidget = None,
         name: str = "",
         mode: str = "file",
-        extensions: typing.Optional[list[str]] = None,
+        extensions: list[str] | None = None,
         auto_highlight: bool = False,
         allow_empty: bool = False,
     ) -> None:
-        super(DragDropLineEdit, self).__init__(parent)
+        super().__init__(parent)
         self.mode = mode
         self.highlight = auto_highlight
         self.name = name
@@ -40,9 +39,7 @@ class DragDropLineEdit(QtWidgets.QLineEdit):
         if not url.isLocalFile():
             return
         path = Path(url.toLocalFile())
-        if path.is_dir() and self.mode != "folder":
-            return
-        elif path.is_file() and self.mode != "file":
+        if path.is_dir() and self.mode != "folder" or path.is_file() and self.mode != "file":
             return
         if self.mode == "file":
             ext = path.suffix
@@ -65,7 +62,7 @@ class DragDropLineEdit(QtWidgets.QLineEdit):
 
     def focusInEvent(self, arg__1: QtGui.QFocusEvent) -> None:
         if not self.highlight or len(self.text()) == 0:
-            super(DragDropLineEdit, self).focusInEvent(arg__1)
+            super().focusInEvent(arg__1)
         else:
             QtCore.QTimer.singleShot(0, self.selectAll)
 
@@ -75,9 +72,7 @@ class DragDropLineEdit(QtWidgets.QLineEdit):
             return
         if self.validation_thread and self.validation_thread.is_alive():
             return
-        self.validation_thread = Thread(
-            target=self.update_stylesheet_thread, daemon=True
-        )
+        self.validation_thread = Thread(target=self.update_stylesheet_thread, daemon=True)
         self.validation_thread.start()
 
     def update_stylesheet_thread(self) -> None:

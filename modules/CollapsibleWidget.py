@@ -1,7 +1,6 @@
 from pathlib import Path
 
-from PySide6 import QtWidgets, QtGui
-from PySide6 import QtCore
+from PySide6 import QtCore, QtGui, QtWidgets
 
 
 class CollapsibleWidget(QtWidgets.QWidget):
@@ -14,7 +13,7 @@ class CollapsibleWidget(QtWidgets.QWidget):
         remove_elem: bool = False,
         enable: bool = False,
     ) -> None:
-        super(CollapsibleWidget, self).__init__(parent)
+        super().__init__(parent)
         self.is_collapsed = True
         self.has_remove = remove_elem
         self.has_enable = enable
@@ -96,7 +95,7 @@ class CollapsibleWidget(QtWidgets.QWidget):
 
 class CollapsibleButton(QtWidgets.QPushButton):
     def __init__(self, parent: QtWidgets.QWidget = None, title: str = "") -> None:
-        super(CollapsibleButton, self).__init__(parent)
+        super().__init__(parent)
         self.setCheckable(True)
         self.setChecked(False)
         self.setText(title)

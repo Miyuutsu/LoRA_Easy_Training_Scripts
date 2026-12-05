@@ -1,21 +1,23 @@
 import contextlib
 import json
 import os
-from PySide6 import QtWidgets
-from PySide6.QtWidgets import QWidget, QGridLayout, QPushButton
-from main_ui_files.ArgsListUI import ArgsWidget
-from main_ui_files.SubsetListUI import SubsetListWidget
-from modules import ScrollOnSelect, TomlFunctions
-from modules.LineEditHighlight import LineEditWithHighlight
-from main_ui_files.QueueUI import QueueWidget
-from modules.Enums import TrainingModes
+import shutil
 from pathlib import Path
 from threading import Thread
-from PySide6.QtCore import Signal
-import requests
-from requests.exceptions import ConnectionError
 from time import sleep
-import shutil
+
+import requests
+from PySide6 import QtWidgets
+from PySide6.QtCore import Signal
+from PySide6.QtWidgets import QGridLayout, QPushButton, QWidget
+from requests.exceptions import ConnectionError
+
+from main_ui_files.ArgsListUI import ArgsWidget
+from main_ui_files.QueueUI import QueueWidget
+from main_ui_files.SubsetListUI import SubsetListWidget
+from modules import ScrollOnSelect, TomlFunctions
+from modules.Enums import TrainingModes
+from modules.LineEditHighlight import LineEditWithHighlight
 
 
 class MainWidget(QWidget):
@@ -63,18 +65,36 @@ class MainWidget(QWidget):
         )
 
     def setup_connections(self) -> None:
-        self.args_widget.cacheLatentsChecked.connect(self.subset_widget.enable_disable_cache_latents)
-        self.args_widget.keepTokensSepChecked.connect(self.subset_widget.enable_disable_variable_keep_tokens)
+        self.args_widget.cacheLatentsChecked.connect(
+            self.subset_widget.enable_disable_cache_latents
+        )
+        self.args_widget.keepTokensSepChecked.connect(
+            self.subset_widget.enable_disable_variable_keep_tokens
+        )
         self.args_widget.maskedLossChecked.connect(self.subset_widget.enable_disable_masked_loss)
         general_widget = self.args_widget.args_widget_array[0]
-        bucket_widget = next(widget for widget in self.args_widget.args_widget_array if widget.name == "bucket_args")
-        general_widget.widget.width_input.valueChanged.connect(lambda: self.sync_subset_inherited_args())
-        general_widget.widget.height_input.valueChanged.connect(lambda: self.sync_subset_inherited_args())
-        general_widget.widget.height_enable.toggled.connect(lambda: self.sync_subset_inherited_args())
-        general_widget.widget.batch_size_input.valueChanged.connect(lambda: self.sync_subset_inherited_args())
+        bucket_widget = next(
+            widget for widget in self.args_widget.args_widget_array if widget.name == "bucket_args"
+        )
+        general_widget.widget.width_input.valueChanged.connect(
+            lambda: self.sync_subset_inherited_args()
+        )
+        general_widget.widget.height_input.valueChanged.connect(
+            lambda: self.sync_subset_inherited_args()
+        )
+        general_widget.widget.height_enable.toggled.connect(
+            lambda: self.sync_subset_inherited_args()
+        )
+        general_widget.widget.batch_size_input.valueChanged.connect(
+            lambda: self.sync_subset_inherited_args()
+        )
         bucket_widget.widget.bucket_group.toggled.connect(lambda: self.sync_subset_inherited_args())
-        bucket_widget.widget.min_input.valueChanged.connect(lambda: self.sync_subset_inherited_args())
-        bucket_widget.widget.max_input.valueChanged.connect(lambda: self.sync_subset_inherited_args())
+        bucket_widget.widget.min_input.valueChanged.connect(
+            lambda: self.sync_subset_inherited_args()
+        )
+        bucket_widget.widget.max_input.valueChanged.connect(
+            lambda: self.sync_subset_inherited_args()
+        )
         self.queue_widget.saveQueue.connect(lambda x: self.save_toml(Path(x)))
         self.queue_widget.loadQueue.connect(lambda x: self.load_toml(Path(x)))
         self.begin_training_button.clicked.connect(self.start_training)
@@ -86,14 +106,22 @@ class MainWidget(QWidget):
     def sync_subset_inherited_args(self) -> None:
         """Update values shown by subset controls that are not overridden."""
         general_widget = self.args_widget.args_widget_array[0]
-        bucket_widget = next(widget for widget in self.args_widget.args_widget_array if widget.name == "bucket_args")
+        bucket_widget = next(
+            widget for widget in self.args_widget.args_widget_array if widget.name == "bucket_args"
+        )
         inherited_args = {
             "resolution": general_widget.dataset_args.get(
                 "resolution", general_widget.DATASET_DEFAULTS["resolution"]
             ),
-            "batch_size": general_widget.dataset_args.get("batch_size", general_widget.DATASET_DEFAULTS["batch_size"]),
-            "min_bucket_reso": bucket_widget.dataset_args.get("min_bucket_reso", bucket_widget.widget.min_input.value()),
-            "max_bucket_reso": bucket_widget.dataset_args.get("max_bucket_reso", bucket_widget.widget.max_input.value()),
+            "batch_size": general_widget.dataset_args.get(
+                "batch_size", general_widget.DATASET_DEFAULTS["batch_size"]
+            ),
+            "min_bucket_reso": bucket_widget.dataset_args.get(
+                "min_bucket_reso", bucket_widget.widget.min_input.value()
+            ),
+            "max_bucket_reso": bucket_widget.dataset_args.get(
+                "max_bucket_reso", bucket_widget.widget.max_input.value()
+            ),
         }
         self.subset_widget.set_inherited_dataset_args(inherited_args)
 
@@ -223,7 +251,7 @@ class MainWidget(QWidget):
             self.training_error.emit(
                 "Connection Error",
                 f"Failed to connect to the backend at {url}.\n\n"
-                "Please ensure the backend is running and the URL is correct."
+                "Please ensure the backend is running and the URL is correct.",
             )
             return False
         if response.status_code != 200:
@@ -260,7 +288,9 @@ class MainWidget(QWidget):
         if accel.get("enabled", False):
             train_params["accelerate_enabled"] = "True"
             train_params["accelerate_num_processes"] = str(accel.get("num_processes", 2))
-            train_params["accelerate_main_process_port"] = str(accel.get("main_process_port", 29500))
+            train_params["accelerate_main_process_port"] = str(
+                accel.get("main_process_port", 29500)
+            )
 
         response = requests.get(f"{url}/train", params=train_params)
         training = True

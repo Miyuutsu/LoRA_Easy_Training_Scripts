@@ -1,6 +1,7 @@
 from pathlib import Path
 
-from PySide6 import QtCore, QtWidgets, QtGui
+from PySide6 import QtCore, QtGui, QtWidgets
+
 from modules.LineEditHighlight import LineEditWithHighlight
 
 
@@ -15,7 +16,7 @@ class ExtraItem(QtWidgets.QWidget):
         arg_value: str = None,
         is_dataset: bool = False,
     ):
-        super(ExtraItem, self).__init__(parent)
+        super().__init__(parent)
         self.arg_name = arg_name
         self.arg_value = arg_value
         self.is_dataset = is_dataset

@@ -1,4 +1,5 @@
 from pathlib import Path
+
 from PySide6 import QtWidgets
 
 from modules.DragDropLineEdit import DragDropLineEdit
@@ -22,9 +23,7 @@ class BaseDialog(QtWidgets.QDialog):
             return
         self.args[name] = value
 
-    def set_folder_from_dialog(
-        self, widget: DragDropLineEdit, title_str: str = ""
-    ) -> None:
+    def set_folder_from_dialog(self, widget: DragDropLineEdit, title_str: str = "") -> None:
         default_dir = Path(widget.text())
         file_name = QtWidgets.QFileDialog.getExistingDirectory(
             self, title_str, dir=str(default_dir) if default_dir.exists() else ""

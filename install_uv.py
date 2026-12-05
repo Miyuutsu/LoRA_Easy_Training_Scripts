@@ -4,11 +4,11 @@ Called by install.py, backend/installer.py, and backend/updater.py.
 Works on Windows, Linux, and Google Colab.
 """
 
-import subprocess
-import shutil
-import sys
-import os
 import logging
+import os
+import shutil
+import subprocess
+import sys
 from pathlib import Path
 
 logger = logging.getLogger(__name__)
@@ -145,9 +145,15 @@ def get_venv_python_version(venv_dir: str = "venv") -> str:
     if python.exists():
         try:
             result = subprocess.run(
-                [str(python), "-c",
-                 "import sys; print(f'{sys.version_info.major}.{sys.version_info.minor}')"],
-                capture_output=True, text=True, timeout=10,
+                [
+                    str(python),
+                    "-c",
+                    "import sys; print(f'{sys.version_info.major}.{sys.version_info.minor}')",
+                ],
+                capture_output=True,
+                text=True,
+                timeout=10,
+                check=False,
             )
             if result.returncode == 0:
                 version = result.stdout.strip()

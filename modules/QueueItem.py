@@ -1,13 +1,14 @@
-from PySide6 import QtWidgets, QtCore, QtGui
-from pathlib import Path
 import time
+from pathlib import Path
+
+from PySide6 import QtCore, QtGui, QtWidgets
 
 
 class QueueItem(QtWidgets.QPushButton):
     QueueSelected = QtCore.Signal(object)
 
     def __init__(self, parent: QtWidgets.QWidget = None) -> None:
-        super(QueueItem, self).__init__(parent)
+        super().__init__(parent)
         self.queue_file = Path(f"queue_store/{time.time_ns()}.toml")
         self.setCheckable(True)
         self.setChecked(False)
@@ -24,4 +25,4 @@ class QueueItem(QtWidgets.QPushButton):
     def mousePressEvent(self, e: QtGui.QMouseEvent) -> None:
         if self.isChecked():
             return
-        super(QueueItem, self).mousePressEvent(e)
+        super().mousePressEvent(e)

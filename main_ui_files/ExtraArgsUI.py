@@ -1,8 +1,9 @@
-from modules.BaseWidget import BaseWidget
 from PySide6 import QtCore
 from PySide6.QtWidgets import QWidget
-from ui_files.extra_fields import Ui_extra_fields_ui
+
+from modules.BaseWidget import BaseWidget
 from modules.ExtraItem import ExtraItem
+from ui_files.extra_fields import Ui_extra_fields_ui
 
 
 class ExtraArgsWidget(BaseWidget):

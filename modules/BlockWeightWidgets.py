@@ -1,8 +1,8 @@
 import json
 import os
-from typing import Union
 
-from PySide6 import QtWidgets, QtCore
+from PySide6 import QtCore, QtWidgets
+
 from modules import ScrollOnSelect
 
 
@@ -13,10 +13,10 @@ class BlockWidget(QtWidgets.QWidget):
         self,
         parent: QtWidgets.QWidget = None,
         mode: str = "int",
-        base_value: Union[int, float] = None,
+        base_value: int | float = None,
         arg_name: str = None,
     ):
-        super(BlockWidget, self).__init__(parent)
+        super().__init__(parent)
         self.up_preset_label = None
         self.down_preset_label = None
         self.base_value_label = None
@@ -29,39 +29,25 @@ class BlockWidget(QtWidgets.QWidget):
         self.down_widgets = [
             (
                 QtWidgets.QLabel(),
-                (
-                    ScrollOnSelect.SpinBox()
-                    if mode == "int"
-                    else ScrollOnSelect.DoubleSpinBox()
-                ),
+                (ScrollOnSelect.SpinBox() if mode == "int" else ScrollOnSelect.DoubleSpinBox()),
             )
             for _ in range(12)
         ]
         self.mid_widget = (
             QtWidgets.QLabel(),
-            (
-                ScrollOnSelect.SpinBox()
-                if mode == "int"
-                else ScrollOnSelect.DoubleSpinBox()
-            ),
+            (ScrollOnSelect.SpinBox() if mode == "int" else ScrollOnSelect.DoubleSpinBox()),
         )
         self.up_widgets = [
             (
                 QtWidgets.QLabel(),
-                (
-                    ScrollOnSelect.SpinBox()
-                    if mode == "int"
-                    else ScrollOnSelect.DoubleSpinBox()
-                ),
+                (ScrollOnSelect.SpinBox() if mode == "int" else ScrollOnSelect.DoubleSpinBox()),
             )
             for _ in range(12)
         ]
 
         self.down_preset = ScrollOnSelect.ComboBox()
         self.base_value = (
-            ScrollOnSelect.SpinBox()
-            if mode == "int"
-            else ScrollOnSelect.DoubleSpinBox()
+            ScrollOnSelect.SpinBox() if mode == "int" else ScrollOnSelect.DoubleSpinBox()
         )
         self.base_value.setValue(base_value or 0)
         self.up_preset = ScrollOnSelect.ComboBox()
@@ -127,28 +113,24 @@ class BlockWidget(QtWidgets.QWidget):
 
     def setup_presets(self):
         try:
-            with open(
-                os.path.join("block_weight_presets", "block_weights_preset.json"), "r"
-            ) as f:
+            with open(os.path.join("block_weight_presets", "block_weights_preset.json")) as f:
                 presets = json.load(f)
                 for key in presets.keys():
                     self.up_preset.addItem(key)
                     self.down_preset.addItem(key)
                 self.up_preset.activated.connect(lambda x: self.modify_values(x, False))
-                self.down_preset.activated.connect(
-                    lambda x: self.modify_values(x, True)
-                )
+                self.down_preset.activated.connect(lambda x: self.modify_values(x, True))
                 return presets
         except FileNotFoundError:
             print("Preset file not found, skipping presets...")
 
     @QtCore.Slot(int, object)
-    def edit_args(self, index: int, value: Union[int, float]):
+    def edit_args(self, index: int, value: int | float):
         self.vals[index] = value
         self.edited.emit(self.vals, self.arg_name, self.enabled)
 
     @QtCore.Slot(object)
-    def update_base_value(self, value: Union[int, float]):
+    def update_base_value(self, value: int | float):
         self.base_value.setValue(value)
 
     @QtCore.Slot(int, bool)
@@ -185,7 +167,7 @@ class BlockWeightWidget(BlockWidget):
     edited = QtCore.Signal(dict, bool)
 
     def __init__(self, parent: QtWidgets.QWidget = None):
-        super(BlockWeightWidget, self).__init__(parent, "float")
+        super().__init__(parent, "float")
         self.vals = {
             "down_lr_weight": [1.0 for _ in range(12)],
             "mid_lr_weight": 1.0,
@@ -202,9 +184,7 @@ class BlockWeightWidget(BlockWidget):
             )
         self.mid_widget[1].setValue(1)
         self.mid_widget[1].valueChanged.disconnect()
-        self.mid_widget[1].valueChanged.connect(
-            lambda x: self.edit_args(12, x, "mid_lr_weight")
-        )
+        self.mid_widget[1].valueChanged.connect(lambda x: self.edit_args(12, x, "mid_lr_weight"))
         for i, elem in enumerate(self.down_widgets):
             elem[1].setValue(1)
             elem[1].valueChanged.disconnect()
@@ -213,7 +193,7 @@ class BlockWeightWidget(BlockWidget):
             )
 
     @QtCore.Slot(int, object, str)
-    def edit_args(self, index: int, value: Union[int, float], section: str = None):
+    def edit_args(self, index: int, value: int | float, section: str = None):
         if section is None:
             return
         if section == "mid_lr_weight":
@@ -226,9 +206,7 @@ class BlockWeightWidget(BlockWidget):
         self.enabled = checked
         self.edited.emit(self.vals, self.enabled)
 
-    def update_vals(
-        self, down_vals: list[float], mid_val: float, up_vals: list[float]
-    ) -> None:
+    def update_vals(self, down_vals: list[float], mid_val: float, up_vals: list[float]) -> None:
         for i, down_val in enumerate(down_vals):
             self.down_widgets[i][1].setValue(down_val)
         self.mid_widget[1].setValue(mid_val)

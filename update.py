@@ -1,15 +1,15 @@
-from pathlib import Path
-from sys import platform
-from subprocess import check_call
 import json
-import os
-
-from install_uv import ensure_uv, uv_pip_install, find_existing_venv
-
 import logging
+import os
+from pathlib import Path
+from subprocess import check_call
+from sys import platform
+
+from install_uv import ensure_uv, find_existing_venv, uv_pip_install
 
 logger = logging.getLogger(__name__)
 logger.setLevel(logging.INFO)
+
 
 def main():
     uv = ensure_uv()
@@ -29,4 +29,5 @@ def main():
 
 if __name__ == "__main__":
     import sys
+
     main()

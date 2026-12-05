@@ -1,10 +1,11 @@
 from PySide6 import QtCore
 from PySide6.QtWidgets import QWidget
+
+from modules.BaseWidget import BaseWidget
 from modules.BlockWeightWidgets import BlockWeightWidget, BlockWidget
+from modules.CollapsibleWidget import CollapsibleWidget
 from modules.OptimizerItem import OptimizerItem
 from ui_files.NetworkUI import Ui_network_ui
-from modules.BaseWidget import BaseWidget
-from modules.CollapsibleWidget import CollapsibleWidget
 
 
 class NetworkWidget(BaseWidget):
@@ -66,7 +67,9 @@ class NetworkWidget(BaseWidget):
         self.widget.alpha_block_widget.title_frame.setText("Block Alphas")
         self.widget.conv_block_widget.title_frame.setText("Block Conv Dims")
         self.widget.conv_alpha_block_widget.title_frame.setText("Block Conv Alpha")
-        self.widget.block_weight_scroll_widget.layout().setAlignment(QtCore.Qt.AlignmentFlag.AlignTop)
+        self.widget.block_weight_scroll_widget.layout().setAlignment(
+            QtCore.Qt.AlignmentFlag.AlignTop
+        )
         self.widget.block_weight_scroll_widget.layout().setSpacing(0)
 
         # Configure conv_dim and conv_alpha inputs to support 0 (disables conv layers)
@@ -109,7 +112,9 @@ class NetworkWidget(BaseWidget):
         self.widget.unet_te_both_select.currentIndexChanged.connect(self.change_unet_te_only)
         self.widget.network_dropout_enable.clicked.connect(self.enable_disable_network_dropout)
         self.widget.network_dropout_input.valueChanged.connect(
-            lambda: self.enable_disable_network_dropout(self.widget.network_dropout_enable.isChecked())
+            lambda: self.enable_disable_network_dropout(
+                self.widget.network_dropout_enable.isChecked()
+            )
         )
         self.widget.cache_te_outputs_enable.clicked.connect(self.enable_disable_cache_te)
         self.widget.cache_te_to_disk_enable.clicked.connect(
@@ -119,7 +124,9 @@ class NetworkWidget(BaseWidget):
         self.widget.rank_dropout_input.valueChanged.connect(
             lambda x: self.edit_network_args("rank_dropout", x, True)
         )
-        self.widget.dylora_unit_input.valueChanged.connect(lambda x: self.edit_network_args("unit", x, True))
+        self.widget.dylora_unit_input.valueChanged.connect(
+            lambda x: self.edit_network_args("unit", x, True)
+        )
         self.widget.bypass_mode_enable.clicked.connect(
             lambda x: self.toggle_dora_bypass(self.widget.dora_enable.isChecked(), x)
         )
@@ -127,8 +134,12 @@ class NetworkWidget(BaseWidget):
         self.widget.module_dropout_input.valueChanged.connect(
             lambda x: self.edit_network_args("module_dropout", x, True)
         )
-        self.widget.cp_enable.clicked.connect(lambda x: self.edit_network_args("use_tucker", x, True))
-        self.widget.train_norm_enable.clicked.connect(lambda x: self.edit_network_args("train_norm", x, True))
+        self.widget.cp_enable.clicked.connect(
+            lambda x: self.edit_network_args("use_tucker", x, True)
+        )
+        self.widget.train_norm_enable.clicked.connect(
+            lambda x: self.edit_network_args("train_norm", x, True)
+        )
         self.widget.dora_enable.clicked.connect(
             lambda x: self.toggle_dora_bypass(x, self.widget.bypass_mode_enable.isChecked())
         )
@@ -136,7 +147,9 @@ class NetworkWidget(BaseWidget):
         self.widget.ip_gamma_input.valueChanged.connect(
             lambda x: self.edit_args("ip_noise_gamma", round(x, 4), True)
         )
-        self.widget.rescale_enable.clicked.connect(lambda x: self.edit_network_args("rescaled", x, True))
+        self.widget.rescale_enable.clicked.connect(
+            lambda x: self.edit_network_args("rescaled", x, True)
+        )
         self.widget.constrain_enable.clicked.connect(self.enable_disable_constrain)
         self.widget.constrain_input.textChanged.connect(
             lambda x: self.edit_network_args("constraint", self.parse_float(x), True)
@@ -193,14 +206,15 @@ class NetworkWidget(BaseWidget):
         self.toggle_block_weight(algo in {"lora", "locon", "dylora"}, algo == "lora")
         self.toggle_dropout(
             algo != "ia3",
-            algo in {"locon (lycoris)", "loha", "lokr", "abba", "gora", "ralora", "lora2"} and self.widget.dora_enable.isChecked(),
+            algo in {"locon (lycoris)", "loha", "lokr", "abba", "gora", "ralora", "lora2"}
+            and self.widget.dora_enable.isChecked(),
         )
         # OrthoLoRA: Linear-only, disable conv dim/alpha
         if algo == "ortholora":
             self.toggle_conv(False)
 
         # GoRA: alpha is forced to equal dim, so disable alpha inputs and sync values
-        is_gora = (algo in {"gora", "ralora"})
+        is_gora = algo in {"gora", "ralora"}
         self.widget.network_alpha_input.setEnabled(not is_gora)
         self.widget.conv_alpha_input.setEnabled(not is_gora)
         if is_gora:
@@ -270,12 +284,16 @@ class NetworkWidget(BaseWidget):
             (self.widget.algo_select.currentText().split(" ")[0].lower() if toggle else False),
             True,
         )
-        self.edit_network_args("preset", self.widget.lycoris_preset_input.text() if toggle else False, True)
+        self.edit_network_args(
+            "preset", self.widget.lycoris_preset_input.text() if toggle else False, True
+        )
         self.toggle_dora_bypass(
             self.widget.dora_enable.isChecked() if toggle_dora else False,
             self.widget.bypass_mode_enable.isChecked(),
         )
-        self.edit_network_args("use_tucker", self.widget.cp_enable.isChecked() if toggle else False, True)
+        self.edit_network_args(
+            "use_tucker", self.widget.cp_enable.isChecked() if toggle else False, True
+        )
         self.edit_network_args(
             "train_norm",
             self.widget.train_norm_enable.isChecked() if toggle else False,
@@ -292,7 +310,9 @@ class NetworkWidget(BaseWidget):
     def toggle_dylora(self, toggle: bool) -> None:
         self.widget.dylora_unit_input.setEnabled(toggle)
 
-        self.edit_network_args("unit", self.widget.dylora_unit_input.value() if toggle else False, True)
+        self.edit_network_args(
+            "unit", self.widget.dylora_unit_input.value() if toggle else False, True
+        )
 
     def toggle_kohya(self, toggle: bool) -> None:
         self.widget.lora_fa_enable.setEnabled(toggle)
@@ -316,12 +336,18 @@ class NetworkWidget(BaseWidget):
         self.enable_disable_network_dropout(
             self.widget.network_dropout_enable.isChecked() if toggle else False
         )
-        self.enable_disable_rank_dropout(self.widget.rank_dropout_enable.isChecked() if toggle else False)
-        self.enable_disable_module_dropout(self.widget.module_dropout_enable.isChecked() if toggle else False)
+        self.enable_disable_rank_dropout(
+            self.widget.rank_dropout_enable.isChecked() if toggle else False
+        )
+        self.enable_disable_module_dropout(
+            self.widget.module_dropout_enable.isChecked() if toggle else False
+        )
 
     def toggle_sdxl(self, toggle: bool) -> None:
         self.widget.cache_te_outputs_enable.setEnabled(toggle)
-        self.enable_disable_cache_te(self.widget.cache_te_outputs_enable.isChecked() if toggle else False)
+        self.enable_disable_cache_te(
+            self.widget.cache_te_outputs_enable.isChecked() if toggle else False
+        )
 
     def enable_disable_network_dropout(self, checked: bool) -> None:
         if "network_dropout" in self.args:
@@ -367,10 +393,13 @@ class NetworkWidget(BaseWidget):
             dora = False
         self.widget.dora_enable.setEnabled(
             not bypass
-            and self.widget.algo_select.currentText().lower() in {"locon (lycoris)", "loha", "lokr", "abba", "gora", "ralora", "lora2", "ortholora"}
+            and self.widget.algo_select.currentText().lower()
+            in {"locon (lycoris)", "loha", "lokr", "abba", "gora", "ralora", "lora2", "ortholora"}
         )
         self.widget.bypass_mode_enable.setEnabled(not dora)
-        self.edit_network_args("dora_wd", dora if self.widget.dora_enable.isEnabled() else False, True)
+        self.edit_network_args(
+            "dora_wd", dora if self.widget.dora_enable.isEnabled() else False, True
+        )
         self.edit_network_args(
             "bypass_mode",
             bypass if self.widget.bypass_mode_enable.isEnabled() else False,
@@ -399,7 +428,9 @@ class NetworkWidget(BaseWidget):
 
     def enable_disable_constrain(self, checked: bool) -> None:
         self.widget.constrain_input.setEnabled(checked)
-        self.edit_network_args("constraint", self.parse_float(self.widget.constrain_input.text()), True)
+        self.edit_network_args(
+            "constraint", self.parse_float(self.widget.constrain_input.text()), True
+        )
 
     def parse_float(self, value: str) -> float | bool:
         try:
@@ -461,7 +492,9 @@ class NetworkWidget(BaseWidget):
         for key, value in weights.items():
             self.edit_network_args(key, value, True)
 
-    def update_blocks(self, weights: list[int] | list[float], name: str, active: bool = False) -> None:
+    def update_blocks(
+        self, weights: list[int] | list[float], name: str, active: bool = False
+    ) -> None:
         if "network_args" in self.args and name in self.args["network_args"]:
             del self.args["network_args"][name]
         if not active:
@@ -504,17 +537,25 @@ class NetworkWidget(BaseWidget):
 
         # update element inputs
         self.widget.lycoris_preset_input.setText(network_args.get("preset", ""))
-        self.widget.network_dim_input.setValue(args.get("network_dim", self.DEFAULTS["network_dim"]))
+        self.widget.network_dim_input.setValue(
+            args.get("network_dim", self.DEFAULTS["network_dim"])
+        )
         self.widget.conv_dim_input.setValue(network_args.get("conv_dim", 16))
         if self.widget.algo_select.currentText().lower() in {"gora", "ralora"}:
             # GoRA forces alpha = dim; ignore TOML alpha values
             self.widget.network_alpha_input.setValue(float(self.widget.network_dim_input.value()))
             self.widget.conv_alpha_input.setValue(float(self.widget.conv_dim_input.value()))
         else:
-            self.widget.network_alpha_input.setValue(args.get("network_alpha", self.DEFAULTS["network_alpha"]))
+            self.widget.network_alpha_input.setValue(
+                args.get("network_alpha", self.DEFAULTS["network_alpha"])
+            )
             self.widget.conv_alpha_input.setValue(network_args.get("conv_alpha", 32.0))
-        self.widget.min_timestep_input.setValue(args.get("min_timestep", self.DEFAULTS["min_timestep"]))
-        self.widget.max_timestep_input.setValue(args.get("max_timestep", self.DEFAULTS["max_timestep"]))
+        self.widget.min_timestep_input.setValue(
+            args.get("min_timestep", self.DEFAULTS["min_timestep"])
+        )
+        self.widget.max_timestep_input.setValue(
+            args.get("max_timestep", self.DEFAULTS["max_timestep"])
+        )
         if "network_train_unet_only" in args:
             self.widget.unet_te_both_select.setCurrentIndex(1)
         elif "network_train_text_encoder_only" in args:
@@ -527,12 +568,18 @@ class NetworkWidget(BaseWidget):
         self.widget.network_dropout_input.setValue(
             args.get("network_dropout", network_args.get("dropout", 0.1))
         )
-        self.widget.cache_te_outputs_enable.setChecked(args.get("cache_text_encoder_outputs", False))
-        self.widget.cache_te_to_disk_enable.setChecked(args.get("cache_text_encoder_outputs_to_disk", False))
+        self.widget.cache_te_outputs_enable.setChecked(
+            args.get("cache_text_encoder_outputs", False)
+        )
+        self.widget.cache_te_to_disk_enable.setChecked(
+            args.get("cache_text_encoder_outputs_to_disk", False)
+        )
         self.widget.rank_dropout_enable.setChecked(bool(network_args.get("rank_dropout", False)))
         self.widget.rank_dropout_input.setValue(network_args.get("rank_dropout", 0.1))
         self.widget.dylora_unit_input.setValue(network_args.get("unit", 4))
-        self.widget.module_dropout_enable.setChecked(bool(network_args.get("module_dropout", False)))
+        self.widget.module_dropout_enable.setChecked(
+            bool(network_args.get("module_dropout", False))
+        )
         self.widget.module_dropout_input.setValue(network_args.get("module_dropout", 0.1))
         self.widget.bypass_mode_enable.setChecked(network_args.get("bypass_mode", False))
         self.widget.cp_enable.setChecked(network_args.get("use_tucker", False))
