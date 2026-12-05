@@ -1,19 +1,11 @@
 from pathlib import Path
 
-from PySide6.QtCore import QSignalBlocker, Signal
+from PySide6.QtCore import Signal
 from PySide6.QtGui import QIcon
-from PySide6.QtWidgets import QCheckBox, QFormLayout, QLabel, QLineEdit, QPushButton, QWidget
+from PySide6.QtWidgets import QPushButton, QWidget
 
-from main_ui_files.ExperimentalArgsUI import ExperimentalArgsUI
 from modules.BaseWidget import BaseWidget
-from modules.CollapsibleWidget import CollapsibleWidget
 from modules.DragDropLineEdit import DragDropLineEdit
-from modules.ResolutionJitterUtils import (
-    RESOLUTION_JITTER_KEYS,
-    format_number_list,
-    jitter_config_is_valid,
-    parse_number_list,
-)
 from ui_files.BaseUI import Ui_base_args_ui
 
 
@@ -61,76 +53,13 @@ class GeneralWidget(BaseWidget):
         setup_file(self.widget.vae_input, self.widget.vae_selector)
         self.widget.vae_input.allow_empty = True
 
-        self._add_misc_experimental_args_collapsible()
-        self._add_resolution_jitter_collapsible()
-
-        # global protected tags file input/selector setup
-        self.widget.global_protected_tags_file_input.setMode("file", [".txt"])
-        self.widget.global_protected_tags_file_input.highlight = True
-        self.widget.global_protected_tags_file_input.allow_empty = True
-        self.widget.global_protected_tags_file_selector.setIcon(QIcon(str(Path("icons/more-horizontal.svg"))))
+        # Hide 67372a-only protected tags controls
+        self.widget.global_protected_tags_file_enable.hide()
+        self.widget.global_protected_tags_file_input.hide()
+        self.widget.global_protected_tags_file_selector.hide()
 
         # Wire up max_token_selector for live updates
         self.widget.max_token_selector.currentTextChanged.connect(lambda t: self.edit_args("max_token_length", int(t)))
-
-    def _add_misc_experimental_args_collapsible(self) -> None:
-        collapsible = CollapsibleWidget(self.widget.base_model_box, title="Misc/Experimental Args")
-        collapsible.setContentsMargins(0, 0, 0, 0)
-        collapsible.layout().setContentsMargins(0, 0, 0, 0)
-        collapsible.content.setContentsMargins(0, 0, 0, 0)
-        collapsible.content_layout.setContentsMargins(0, 0, 0, 0)
-        collapsible.content_layout.setSpacing(0)
-        # keep the title slimmer but preserve the default theme/highlight
-        collapsible.title_frame.setMinimumHeight(28)
-
-        # create the experimental args widget
-        self.experimental_args_widget = ExperimentalArgsUI()
-
-        collapsible.add_widget(self.experimental_args_widget, "experimental_args_ui")
-        self.experimental_args_collapsible = collapsible
-
-        self.widget.formLayout_3.setWidget(3, QFormLayout.ItemRole.SpanningRole, collapsible)
-
-    def _add_resolution_jitter_collapsible(self) -> None:
-        """Dataset-level resolution jitter controls (subsets can override per subset)."""
-        collapsible = CollapsibleWidget(self.widget.base_model_box, title="Resolution Jitter")
-        collapsible.setContentsMargins(0, 0, 0, 0)
-        collapsible.layout().setContentsMargins(0, 0, 0, 0)
-        collapsible.content.setContentsMargins(0, 0, 0, 0)
-        collapsible.content_layout.setContentsMargins(0, 0, 0, 0)
-        collapsible.content_layout.setSpacing(0)
-        collapsible.title_frame.setMinimumHeight(28)
-
-        content = QWidget(collapsible.content)
-        layout = QFormLayout(content)
-        layout.setContentsMargins(9, 9, 9, 9)
-
-        self.resolution_jitter_enable = QCheckBox(content)
-        self.resolution_jitter_enable.setText("Enable resolution jitter")
-
-        self.jitter_resolutions_input = QLineEdit(content)
-        self.jitter_resolutions_input.setPlaceholderText("e.g. 256, 512, 768, 1024")
-        self.jitter_batch_sizes_input = QLineEdit(content)
-        self.jitter_batch_sizes_input.setPlaceholderText("e.g. 32, 16, 8, 4")
-        self.jitter_weights_input = QLineEdit(content)
-        self.jitter_weights_input.setPlaceholderText("e.g. 0.25, 0.25, 0.25, 0.25")
-        self._jitter_fields = [
-            self.jitter_resolutions_input,
-            self.jitter_batch_sizes_input,
-            self.jitter_weights_input,
-        ]
-
-        layout.addRow(self.resolution_jitter_enable, QLabel("Resolutions / batch sizes / weights per resolution", content))
-        layout.addRow(QLabel("Resolutions", content), self.jitter_resolutions_input)
-        layout.addRow(QLabel("Batch sizes", content), self.jitter_batch_sizes_input)
-        layout.addRow(QLabel("Weights", content), self.jitter_weights_input)
-
-        collapsible.add_widget(content, "resolution_jitter_content")
-        self.resolution_jitter_collapsible = collapsible
-        self.widget.formLayout_3.setWidget(4, QFormLayout.ItemRole.SpanningRole, collapsible)
-
-        for field in self._jitter_fields:
-            field.setEnabled(False)
 
     def setup_connections(self) -> None:
         self.widget.base_model_input.textChanged.connect(
@@ -146,32 +75,12 @@ class GeneralWidget(BaseWidget):
         self.widget.vae_selector.clicked.connect(
             lambda: self.set_file_from_dialog(self.widget.vae_input, "External VAE", "VAE file")
         )
-        self.widget.global_protected_tags_file_input.textChanged.connect(
-            lambda x: self.edit_args("protected_tags_file", x, optional=True)
-        )
-        self.widget.global_protected_tags_file_selector.clicked.connect(
-            lambda: self.set_file_from_dialog(
-                self.widget.global_protected_tags_file_input, "Protected Tags File (Global)", "Text file"
-            )
-        )
-        self.widget.global_protected_tags_file_enable.clicked.connect(self.enable_disable_global_protected_tags)
         self.widget.v2_enable.clicked.connect(lambda x: self.change_model_type(x, False))
         self.widget.sdxl_enable.clicked.connect(lambda x: self.change_model_type(False, x))
         self.widget.no_half_vae_enable.clicked.connect(lambda x: self.edit_args("no_half_vae", x, True))
         self.widget.low_ram_enable.clicked.connect(lambda x: self.edit_args("lowram", x, True))
         self.widget.high_vram_enable.clicked.connect(lambda x: self.edit_args("highvram", x, True))
         self.widget.v_param_enable.clicked.connect(self.enable_disable_v_param)
-        # disable flow model when v_param is enabled (incompatible)
-        self.widget.v_param_enable.clicked.connect(
-            lambda x: self.experimental_args_widget.set_flow_model_enabled(not x)
-        )
-        # disable v_param when flow model is enabled
-        self.experimental_args_widget.flowModelToggled.connect(
-            lambda x: self.widget.v_param_enable.setEnabled(not x) if x else self.widget.v_param_enable.setEnabled(True)
-        )
-        # update CFM availability when flow model or v_param changes
-        self.widget.v_param_enable.clicked.connect(self._update_cfm_availability)
-        self.experimental_args_widget.flowModelToggled.connect(lambda: self._update_cfm_availability())
         self.widget.v_pred_enable.clicked.connect(
             lambda x: self.edit_args("scale_v_pred_loss_like_noise_pred", x, True)
         )
@@ -220,9 +129,6 @@ class GeneralWidget(BaseWidget):
         self.widget.comment_input.textChanged.connect(
             lambda: self.edit_args("training_comment", self.widget.comment_input.toPlainText(), True)
         )
-        self.resolution_jitter_enable.toggled.connect(self._update_resolution_jitter_args)
-        for field in self._jitter_fields:
-            field.textChanged.connect(lambda _: self._update_resolution_jitter_args())
 
     def check_validity(self, elem: DragDropLineEdit) -> None:
         elem.dirty = True
@@ -313,8 +219,6 @@ class GeneralWidget(BaseWidget):
             if arg in self.args:
                 del self.args[arg]
         self.widget.v_pred_enable.setEnabled(checked)
-        # Disable flow model when v_param is enabled (incompatible)
-        self.experimental_args_widget.set_flow_model_enabled(not checked)
         if not checked:
             return
         self.edit_args("v_parameterization", checked, True)
@@ -323,11 +227,6 @@ class GeneralWidget(BaseWidget):
             self.widget.v_pred_enable.isChecked(),
             True,
         )
-
-    def _update_cfm_availability(self) -> None:
-        """Update CFM availability based on flow model and v_param states."""
-        v_param_enabled = self.widget.v_param_enable.isChecked()
-        self.experimental_args_widget.update_cfm_availability(v_param_enabled)
 
     def enable_disable_grad_acc(self, checked: bool) -> None:
         if "gradient_accumulation_steps" in self.args:
@@ -376,41 +275,8 @@ class GeneralWidget(BaseWidget):
             return
         self.edit_args("training_comment", self.widget.comment_input.toPlainText(), True)
 
-    def enable_disable_global_protected_tags(self, checked: bool) -> None:
-        if "protected_tags_file" in self.args:
-            del self.args["protected_tags_file"]
-        self.widget.global_protected_tags_file_input.setEnabled(checked)
-        self.widget.global_protected_tags_file_selector.setEnabled(checked)
-        if not checked:
-            return
-        self.edit_args("protected_tags_file", self.widget.global_protected_tags_file_input.text(), optional=True)
-
     def load_args(self, args: dict) -> bool:
         args = args.get(self.name, {})
-
-        # Check if any experimental args are present and expand the collapsible if so
-        experimental_keys = {
-            "flow_model",
-            "flow_use_ot",
-            "flow_timestep_distribution",
-            "flow_uniform_static_ratio",
-            "flow_logit_mean",
-            "flow_logit_std",
-            "contrastive_flow_matching",
-            "cfm_lambda",
-            "vae_batch_size",
-            "vae_custom_scale",
-            "vae_custom_shift",
-            "vae_reflection",
-            "debiased_estimation_loss",
-            "zero_cond_dropout",
-        }
-        if any(key in args for key in experimental_keys):
-            if self.experimental_args_collapsible.is_collapsed:
-                self.experimental_args_collapsible.toggle_collapsed()
-
-        # delegate experimental args to the widget
-        self.experimental_args_widget.load_args(args)
 
         # update element inputs
         self.widget.base_model_input.setText(args.get("pretrained_model_name_or_path", ""))
@@ -445,8 +311,6 @@ class GeneralWidget(BaseWidget):
         self.widget.keep_tokens_seperator_input.setText(args.get("keep_tokens_separator", ""))
         self.widget.comment_enable.setChecked(bool(args.get("training_comment", False)))
         self.widget.comment_input.setText(args.get("training_comment", ""))
-        self.widget.global_protected_tags_file_enable.setChecked(bool(args.get("protected_tags_file", False)))
-        self.widget.global_protected_tags_file_input.setText(args.get("protected_tags_file", ""))
 
         # update args to match
         self.edit_args(
@@ -483,49 +347,8 @@ class GeneralWidget(BaseWidget):
         self.enable_disable_cache_latents(self.widget.cache_latents_enable.isChecked())
         self.enable_disable_keep_tokens_sep(self.widget.keep_tokens_seperator_enable.isChecked())
         self.enable_disable_comment(self.widget.comment_enable.isChecked())
-        self.enable_disable_global_protected_tags(self.widget.global_protected_tags_file_enable.isChecked())
-
-        # merge experimental args into general args
-        self.args.update(self.experimental_args_widget.save_args())
 
         return True
-
-    def _set_jitter_fields_text(self, resolutions, batch_sizes, weights) -> None:
-        """Populate the jitter fields without triggering update signals."""
-        for field, value in zip(
-            self._jitter_fields,
-            (format_number_list(resolutions), format_number_list(batch_sizes), format_number_list(weights)),
-        ):
-            blocker = QSignalBlocker(field)
-            field.setText(value)
-            del blocker
-
-    def _set_jitter_fields_valid(self, valid: bool) -> None:
-        for field in self._jitter_fields:
-            field.setStyleSheet("" if valid else "QLineEdit { border: 1px solid red; }")
-
-    def _update_resolution_jitter_args(self) -> None:
-        checked = self.resolution_jitter_enable.isChecked()
-        for field in self._jitter_fields:
-            field.setEnabled(checked)
-        if not checked:
-            for key in RESOLUTION_JITTER_KEYS:
-                self.dataset_args.pop(key, None)
-            self._set_jitter_fields_valid(True)
-            return
-
-        resolutions = parse_number_list(self.jitter_resolutions_input.text(), int)
-        batch_sizes = parse_number_list(self.jitter_batch_sizes_input.text(), int)
-        weights = parse_number_list(self.jitter_weights_input.text(), float)
-        if not jitter_config_is_valid(resolutions, batch_sizes, weights):
-            self._set_jitter_fields_valid(False)
-            for key in RESOLUTION_JITTER_KEYS:
-                self.dataset_args.pop(key, None)
-            return
-        self._set_jitter_fields_valid(True)
-        self.edit_dataset_args("resolution_jitter_resolutions", resolutions)
-        self.edit_dataset_args("resolution_jitter_batch_sizes", batch_sizes)
-        self.edit_dataset_args("resolution_jitter_weights", weights)
 
     def load_dataset_args(self, dataset_args: dict) -> bool:
         dataset_args = dataset_args.get(self.name, {})
@@ -536,15 +359,6 @@ class GeneralWidget(BaseWidget):
         self.widget.height_enable.setChecked(isinstance(resolution, list))
         self.widget.height_input.setValue(resolution[1] if isinstance(resolution, list) else resolution)
         self.widget.batch_size_input.setValue(dataset_args.get("batch_size", self.DATASET_DEFAULTS["batch_size"]))
-
-        # resolution jitter
-        jitter_resolutions = dataset_args.get("resolution_jitter_resolutions")
-        jitter_batch_sizes = dataset_args.get("resolution_jitter_batch_sizes")
-        jitter_weights = dataset_args.get("resolution_jitter_weights")
-        has_jitter = any(value is not None for value in (jitter_resolutions, jitter_batch_sizes, jitter_weights))
-        self.resolution_jitter_enable.setChecked(has_jitter)
-        self._set_jitter_fields_text(jitter_resolutions, jitter_batch_sizes, jitter_weights)
-        self._update_resolution_jitter_args()
 
         # edit dataset_args to match
         self.change_resolution()

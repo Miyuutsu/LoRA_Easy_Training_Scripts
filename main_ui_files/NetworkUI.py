@@ -81,6 +81,16 @@ class NetworkWidget(BaseWidget):
         self.widget.conv_alpha_label.setToolTip(conv_alpha_tooltip)
         self.widget.conv_alpha_input.setToolTip(conv_alpha_tooltip)
 
+        # Hide Flux-only Train Blocks controls
+        self.widget.train_blocks_label.hide()
+        self.widget.train_blocks_selector.hide()
+
+        # Remove fork-only LyCORIS adapters not in vanilla lycoris-lora
+        for removed_algo in ("ABBA", "GoRA", "RaLoRA", "LoRA2", "OrthoLoRA"):
+            idx = self.widget.algo_select.findText(removed_algo)
+            if idx != -1:
+                self.widget.algo_select.removeItem(idx)
+
     def setup_connections(self) -> None:
         self.widget.algo_select.currentTextChanged.connect(self.change_algo)
         self.widget.lycoris_preset_input.textChanged.connect(
@@ -133,10 +143,6 @@ class NetworkWidget(BaseWidget):
         )
         self.widget.lora_fa_enable.clicked.connect(lambda x: self.edit_args("fa", x, True))
         self.widget.add_network_arg_button.clicked.connect(self.add_network_arg)
-
-        self.widget.train_blocks_selector.currentTextChanged.connect(
-            lambda x: self.edit_network_args("train_blocks", x.lower())
-        )
 
     def edit_network_args(self, name: str, value: object, optional: bool = False) -> None:
         if "network_args" not in self.args:
@@ -538,7 +544,6 @@ class NetworkWidget(BaseWidget):
         self.widget.constrain_enable.setChecked(bool(network_args.get("constraint", False)))
         self.widget.constrain_input.setText(str(network_args.get("constraint", "")))
         self.widget.lora_fa_enable.setChecked(args.get("fa", False))
-        self.widget.train_blocks_selector.setCurrentText(str(network_args.get("train_blocks", "")))
 
         # update block widgets
         self.load_block_weights(network_args)

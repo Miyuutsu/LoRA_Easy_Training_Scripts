@@ -31,6 +31,63 @@ class OptimizerWidget(BaseWidget):
     def setup_widget(self) -> None:
         super().setup_widget()
         self.widget.setupUi(self.content)
+        self.widget.optimizer_type_selector.clear()
+        self.widget.optimizer_type_selector.addItems(
+            sorted(
+                [
+                    "AdaFactor",
+                    "AdaMuon_adv",
+                    "AdamW",
+                    "AdamW8bit",
+                    "AdamW_adv",
+                    "AdamWScheduleFree",
+                    "ADOPT",
+                    "Adopt_adv",
+                    "BilatMuon",
+                    "BilatMuonNS",
+                    "Came",
+                    "Compass",
+                    "Lion",
+                    "Lion_adv",
+                    "Muon_adv",
+                    "Prodigy",
+                    "Prodigy_adv",
+                    "RAdamScheduleFree",
+                    "SCION",
+                    "SGDNesterov",
+                    "SGDNesterov8bit",
+                    "SGDNesterovScheduleFree",
+                    "SignSGD_adv",
+                    "SinkSGD_adv",
+                ],
+                key=str.lower,
+            )
+        )
+        self.widget.optimizer_type_selector.setCurrentText(self.DEFAULTS["optimizer_type"])
+
+        self.widget.lr_scheduler_selector.clear()
+        self.widget.lr_scheduler_selector.addItems(
+            sorted(
+                [
+                    "adafactor",
+                    "constant",
+                    "constant with warmup",
+                    "cosine",
+                    "cosine annealing warm restarts (CAWR)",
+                    "cosine with restarts",
+                    "CosineAnnealingLR",
+                    "linear",
+                    "polynomial",
+                    "rex annealing warm restarts (RAWR)",
+                    "warmup stable decay",
+                ],
+                key=str.lower,
+            )
+        )
+        self.widget.lr_scheduler_selector.setCurrentText(self.DEFAULTS["lr_scheduler"])
+
+        self.widget.loss_type_selector.clear()
+        self.widget.loss_type_selector.addItems(["L2", "L1", "Huber", "Smooth L1"])
         self.widget.optimizer_item_widget.layout().setAlignment(QtCore.Qt.AlignmentFlag.AlignTop)
         for opt_arg in self.opt_args:
             self.widget.optimizer_item_widget.layout().addWidget(opt_arg)
@@ -266,14 +323,13 @@ class OptimizerWidget(BaseWidget):
         for arg in args:
             if arg in self.args:
                 del self.args[arg]
-        self.widget.huber_schedule_selector.setEnabled(value not in {"l2", "x_sigmoid", "log_cosh","squared_logarithmic", "focal_frequency", "frequency_distribution"})
-        self.widget.huber_param_input.setEnabled(value not in {"l2", "x_sigmoid", "log_cosh","squared_logarithmic", "focal_frequency", "frequency_distribution"})
+        is_huber = value in {"huber", "smooth_l1"}
+        self.widget.huber_schedule_selector.setEnabled(is_huber)
+        self.widget.huber_param_input.setEnabled(is_huber)
         self.edit_args("loss_type", value)
-        if value in {"l2", "x_sigmoid", "log_cosh","squared_logarithmic"}:
+        if not is_huber:
             return
         self.edit_args("huber_c", round(self.widget.huber_param_input.value(), 4))
-        if value not in {"huber", "smooth_l1", "standard_pseudo_huber", "standard_huber", "standard_smooth_l1", "soft_welsch","scaled_quadratic", "smooth_l2_log"}:
-            return
         self.edit_args("huber_schedule", self.widget.huber_schedule_selector.currentText().lower())
 
 
@@ -342,9 +398,14 @@ class OptimizerWidget(BaseWidget):
 
         # update element inputs
         optimizer_type = args.get("optimizer_type", self.DEFAULTS["optimizer_type"])
-        self.widget.optimizer_type_selector.setCurrentText(
-            "Came" if len(optimizer_type.split(".")) > 1 else optimizer_type
+        opt_name = optimizer_type.split(".")[-1]
+        matched_idx = self.widget.optimizer_type_selector.findText(
+            opt_name, QtCore.Qt.MatchFlag.MatchFixedString
         )
+        if matched_idx != -1:
+            self.widget.optimizer_type_selector.setCurrentIndex(matched_idx)
+        else:
+            self.widget.optimizer_type_selector.setCurrentText(opt_name)
         if "lr_scheduler_type" in args:
             self.widget.lr_scheduler_selector.setCurrentText(
                 "cosine annealing warm restarts (CAWR)"

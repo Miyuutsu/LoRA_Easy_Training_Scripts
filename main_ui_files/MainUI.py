@@ -72,9 +72,6 @@ class MainWidget(QWidget):
         general_widget.widget.height_input.valueChanged.connect(lambda: self.sync_subset_inherited_args())
         general_widget.widget.height_enable.toggled.connect(lambda: self.sync_subset_inherited_args())
         general_widget.widget.batch_size_input.valueChanged.connect(lambda: self.sync_subset_inherited_args())
-        general_widget.resolution_jitter_enable.toggled.connect(lambda: self.sync_subset_inherited_args())
-        for field in general_widget._jitter_fields:
-            field.textChanged.connect(lambda: self.sync_subset_inherited_args())
         bucket_widget.widget.bucket_group.toggled.connect(lambda: self.sync_subset_inherited_args())
         bucket_widget.widget.min_input.valueChanged.connect(lambda: self.sync_subset_inherited_args())
         bucket_widget.widget.max_input.valueChanged.connect(lambda: self.sync_subset_inherited_args())
@@ -97,9 +94,6 @@ class MainWidget(QWidget):
             "batch_size": general_widget.dataset_args.get("batch_size", general_widget.DATASET_DEFAULTS["batch_size"]),
             "min_bucket_reso": bucket_widget.dataset_args.get("min_bucket_reso", bucket_widget.widget.min_input.value()),
             "max_bucket_reso": bucket_widget.dataset_args.get("max_bucket_reso", bucket_widget.widget.max_input.value()),
-            "resolution_jitter_resolutions": general_widget.dataset_args.get("resolution_jitter_resolutions"),
-            "resolution_jitter_batch_sizes": general_widget.dataset_args.get("resolution_jitter_batch_sizes"),
-            "resolution_jitter_weights": general_widget.dataset_args.get("resolution_jitter_weights"),
         }
         self.subset_widget.set_inherited_dataset_args(inherited_args)
 
@@ -147,10 +141,7 @@ class MainWidget(QWidget):
         args, dataset_args, train_mode = self.process_toml(file_name)
         if not args and not dataset_args:
             return
-        if train_mode == TrainingModes.LORA:
-            self.set_train_lora()
-        else:
-            self.set_train_ti()
+        self.set_train_lora()
         self.args_widget.load_args(args, dataset_args)
         self.subset_widget.load_dataset_args(dataset_args)
         self.sync_subset_inherited_args()
@@ -159,11 +150,6 @@ class MainWidget(QWidget):
         if self.train_mode != TrainingModes.LORA:
             self.train_mode = TrainingModes.LORA
             self.args_widget.set_lora_training()
-
-    def set_train_ti(self) -> None:
-        if self.train_mode != TrainingModes.TI:
-            self.train_mode = TrainingModes.TI
-            self.args_widget.set_ti_training()
 
     def process_toml(self, file_name: Path | None = None) -> tuple[dict, dict]:
         loaded_args = TomlFunctions.load_toml(file_name)
@@ -260,14 +246,12 @@ class MainWidget(QWidget):
             )
         os.remove(train_toml)
         is_sdxl = str(args.get("general_args").get("sdxl", False))
-        is_flux = str(bool(args.get("flux_args")))
         is_anima = str(bool(args.get("anima_args")))
 
         # Build train params including accelerate settings
         train_params = {
             "train_mode": train_mode.value,
             "sdxl": is_sdxl,
-            "flux": is_flux,
             "anima": is_anima,
         }
 

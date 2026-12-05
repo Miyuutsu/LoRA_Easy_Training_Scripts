@@ -29,7 +29,8 @@ class MainWindow(QMainWindow, QtStyleTools):
 
     def setup_widget(self) -> None:
         self.widget.setupUi(self)
-        
+        self.widget.set_train_ti_action.setVisible(False)
+
         # Add TensorBoard action to Utils menu
         self.tensorboard_action = QAction("Toggle TensorBoard", self)  # Changed text to indicate toggle functionality
         self.widget.menuUtils.addAction(self.tensorboard_action)
@@ -92,7 +93,6 @@ class MainWindow(QMainWindow, QtStyleTools):
         self.widget.set_train_lora_action.triggered.connect(
             self.main_widget.set_train_lora
         )
-        self.widget.set_train_ti_action.triggered.connect(self.main_widget.set_train_ti)
         self.tensorboard_action.triggered.connect(self.launch_tensorboard)
         self.compact_mode_action.triggered.connect(lambda: self.change_theme())
 
